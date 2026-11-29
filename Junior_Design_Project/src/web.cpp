@@ -1,4 +1,5 @@
 #include "web.h"
+#include <string.h>
 
 // Network Configuration
 // Update to tufts_eecs and network password
@@ -9,8 +10,9 @@ const char* SERVER_IP = "10.5.9.24";  // IP of server ESP32
 const uint16_t SERVER_PORT = 80;
 const char* SERVER_PATH = "/ws";
 
-const char* CLIENT_ID = "BITBANGER123";
-String message= "";
+const char CLIENT_ID[13] = "BITBANGER123";
+const String expected_command = (String)":go";
+String received_mssg = "";
 
 WebSocketsClient webSocket;
 
@@ -30,7 +32,7 @@ void webSocketEvent( WStype_t type, uint8_t* payload,
       break;
 
     case WStype_TEXT: {
-      message = "";
+      String message = "";
 
       for (size_t i = 0; i < length; i++) {
         message += (char)payload[i];
@@ -48,6 +50,18 @@ void webSocketEvent( WStype_t type, uint8_t* payload,
       if (message.indexOf("\"error\"") >= 0) {
         authenticated = false;
         Serial.println("Authentication failed");
+      }
+
+      if (message.indexOf(CLIENT_ID) >= 0 ) {
+        received_mssg = "";
+        int index = message.indexOf(CLIENT_ID) + sizeof(CLIENT_ID);
+
+        for (int i = 0; i < expected_command.length() - 1; i++){
+                received_mssg += message.charAt(index + i);
+        }
+
+        // Serial.print("command: ");
+        // Serial.println(received_mssg);
       }
 
       break;
@@ -68,6 +82,7 @@ void webSocketEvent( WStype_t type, uint8_t* payload,
 }
 
 void webSocket_ini() {
+     Serial.begin(115200);
     WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
 
     while (WiFi.status() != WL_CONNECTED) {
@@ -97,12 +112,12 @@ void webSocket_send_message(char *message) {
 
 String get_message() 
 {
-  return message;
+  return received_mssg;
 }
 
 int valid_message() 
 {
-  if (message != "") {
+  if (received_mssg != "") {
     return 1;
   }
   return 0;
