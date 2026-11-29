@@ -1,0 +1,27 @@
+#include <Arduino.h>
+#define R_BITS 12
+#define MAX_VOLTS 3.3
+#define min(a,b) (((a) < (b)) ? (a) : (b))
+#define DEFAULT_LED_MS 50
+#define DEFAULT_SAMPLE 10
+
+// PCB pins. Order: Left, Middle, Right (sensor 1, 2, 3 on PCB)
+const uint8_t COLOR_PINS[2] = {7, 8}; // COLOR_SENSE_1, _2, _3 (ADC1 pins: still work with WiFi on)
+const uint8_t LED_PINS[2][3] = { // each sensor's own RGB LED: {red, green, blue}
+    {14, 15, 16}, // LED1 (RGB1)
+    {1, 2, 38} // LED3 (RGB3)
+};
+
+
+typedef enum {
+        RED_t,
+        BLUE_t,
+        YELLOW_t, 
+        BLACK_t,
+} Colors;
+
+void init_color_sensor();
+void calibrate_color_sensor(uint8_t pin);
+Colors read_color(uint8_t sensor_pin, uint8_t *rby_pins);
+void debug_color_print();
+
