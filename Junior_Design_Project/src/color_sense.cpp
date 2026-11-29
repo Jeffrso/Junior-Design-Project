@@ -116,8 +116,8 @@ void debug_color_print() {
         Colors left_read = read_color(COLOR_PINS[0], LED_PINS[0]);
         Serial.printf("LEFT Voltages: R: %f G: %f B: %f\n", d_v_values[0], d_v_values[1], d_v_values[2]);
         Colors right_read = read_color(COLOR_PINS[1], LED_PINS[1]);
-        Serial.printf("RIGHT Voltages: R: %f G: %f B: %f\n", d_v_values[0], d_v_values[1], d_v_values[2]);
+        Serial.printf("RIGHT Voltages: R: %f G: %f B: %f\n\n", d_v_values[0], d_v_values[1], d_v_values[2]);
 
-        Serial.printf("LEFT: %s | RIGHT: %s \n", colorName(left_read), colorName(right_read));
+        Serial.printf("LEFT: %s | RIGHT: %s \n\n", colorName(left_read), colorName(right_read));
 
 }
