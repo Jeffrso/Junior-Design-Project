@@ -2,8 +2,11 @@
 #define R_BITS 12
 #define MAX_VOLTS 3.3
 #define min(a,b) (((a) < (b)) ? (a) : (b))
-#define DEFAULT_LED_MS 50
+#define DEFAULT_LED_MS 100
 #define DEFAULT_SAMPLE 10
+#define NUM_SENSORS 2
+#define NUM_COLORS 3
+#define THRESHOLD 2
 
 // PCB pins. Order: Left, Middle, Right (sensor 1, 2, 3 on PCB)
 const uint8_t COLOR_PINS[2] = {7, 8}; // COLOR_SENSE_1, _2, _3 (ADC1 pins: still work with WiFi on)
@@ -18,10 +21,11 @@ typedef enum {
         BLUE_t,
         YELLOW_t, 
         BLACK_t,
+        NONE_t
 } Colors;
 
 void init_color_sensor();
-void calibrate_color_sensor(uint8_t pin);
-Colors read_color(uint8_t sensor_pin, uint8_t *rby_pins);
+void calibrate_color_sensor(uint8_t pin, uint8_t sensor_num);
+void read_color();
 void debug_color_print();
 
