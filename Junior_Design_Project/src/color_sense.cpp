@@ -100,6 +100,7 @@ Colors find_color_helper(float *read_values) {
         else if (dy == min_distance) return YELLOW_t;
         else if (dd == min_distance) return BLACK_t;
 
+        return NONE_t;
 }
 
 
