@@ -41,8 +41,8 @@ void init_color_sensor() {
         }
 
         // set the values of the ambient light for each sensor
-        calibrate_color_sensor(COLOR_PINS[0], 0);
-        calibrate_color_sensor(COLOR_PINS[1], 1);
+        // calibrate_color_sensor(COLOR_PINS[0], 0);
+        // calibrate_color_sensor(COLOR_PINS[1], 1);
 }
 
 
@@ -69,7 +69,7 @@ float average_color_read(uint8_t pin, uint8_t sample_size) {
           raw_value = analogRead(pin);
           sensor_val = ((float)raw_value / ((1 << R_BITS) - 1)) * (float)MAX_VOLTS;
           average_read += sensor_val;
-          delay(5);
+          delay(10);
       }
 
       average_read = average_read / sample_size;
@@ -116,7 +116,7 @@ void read_color() {
                         voltage_values[s][c] = average_color_read(COLOR_PINS[s], DEFAULT_SAMPLE) - brightness_offset[s];
                         d_v_values[s][c] = voltage_values[s][c]; 
                         digitalWrite(LED_PINS[s][c], LOW);
-                        // delay(DEFAULT_LED_MS);
+                        delay(DEFAULT_LED_MS); // For some reason causes readings to be 0?
                 }
 
         }

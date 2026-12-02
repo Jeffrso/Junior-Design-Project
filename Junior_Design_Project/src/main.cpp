@@ -13,9 +13,9 @@ void setup() {
 void loop() {
   Serial.println("Start main\n");
   // calibrate_color_sensor(COLOR_PINS[1]);
-  // digitalWrite(LED_PINS[0][1], HIGH);
-  // digitalWrite(LED_PINS[0][0], LOW);
-  // digitalWrite(LED_PINS[0][2], LOW);
+  // digitalWrite(LED_PINS[1][1], LOW);
+  // digitalWrite(LED_PINS[1][0], HIGH);
+  // digitalWrite(LED_PINS[1][2], LOW);
 
   while(1) {
     debug_color_print();
