@@ -17,10 +17,10 @@ void setup() {
   }
   Serial.println("\n=== boot ===");
   motorSetup();
-  colorSetup(); // color sensor LEDs off before IR baseline is taken
+  // colorSetup(); // color sensor LEDs off before IR baseline is taken
   irSensorSetup();
 
-  if (COLOR_TEST_MODE || LANE_TEST_MODE || COLLISION_TEST_MODE || MOTOR_TEST_MODE) {
+  if (LANE_TEST_MODE || COLLISION_TEST_MODE || MOTOR_TEST_MODE) {
     return; // bench tests don't need WiFi
   }
 
@@ -38,12 +38,8 @@ void setup() {
 }
 
 void loop() {
-  if (COLOR_TEST_MODE) {
-    colorTestLoop(); // prints all 3 color sensors, calibration commands
-    return;
-  }
   if (LANE_TEST_MODE) {
-    laneTestLoop(); // y / r / b + Enter = follow that lane, Enter = stop
+    laneTestLoop(); // Enter = start/stop
     return;
   }
   if (STATE_TEST_MODE) {
