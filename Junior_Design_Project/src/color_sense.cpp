@@ -5,11 +5,19 @@
 // const float YELLOW_CAL[NUM_COLORS] = {0.4,1.54, 0.11};
 // const float BLACK_CAL[NUM_COLORS] =  {0.05, .21, .03};
 
-const float CAL[4][NUM_COLORS] = {
-        {0.11, .15, 0.03}, // red
-        {0.09, 1.21, 0.31}, // blue
-        {0.4,1.54, 0.11}, // yellow
-        {0.05, .21, .03} // black
+const float CAL[2][4][3] = {
+  { // LEFT
+    {0.0826, 0.0539, 0.1401}, // red
+    {0.0385, 0.2411, 0.5081}, // blue
+    {0.2264, 0.4255, 0.2731}, // yellow
+    {0.0245, 0.0501, 0.1344}  // black
+  },
+  { // RIGHT
+    {0.1438, 0.1110, 0.2358}, // red
+    {0.0681, 0.4057, 0.8015}, // blue
+    {0.3910, 0.7710, 0.4812}, // yellow
+    {0.0387, 0.0956, 0.2179}  // black
+  }
 };
 
 float brightness_offset[NUM_SENSORS] = {0};
@@ -66,14 +74,16 @@ float average_color_read(uint8_t pin, uint8_t sample_size) {
       float average_read = 0;
 
        for (int i = 0; i < sample_size; i++) {
-          raw_value = analogRead(pin);
-          sensor_val = ((float)raw_value / ((1 << R_BITS) - 1)) * (float)MAX_VOLTS;
+          raw_value = analogReadMilliVolts(pin);
+          sensor_val = raw_value / 1000.0; 
+        //   ((float)raw_value / ((1 << R_BITS) - 1)) * (float)MAX_VOLTS;
+        //   Serial.printf("Pin %d, Sensor reads: %d\n", pin,raw_value);
           average_read += sensor_val;
-          delay(10);
+          delay(1);
       }
 
       average_read = average_read / sample_size;
-
+//       Serial.printf("pin: %d, average %f\n", pin, average_read);
       return average_read;
 }
 
@@ -83,12 +93,12 @@ void calibrate_color_sensor(uint8_t pin, uint8_t sensor_num) {
 }
 
 
-Colors find_color_helper(float *read_values) {
+Colors find_color_helper(float *read_values, uint8_t sensor) {
 
-        float dr = distance_squared(read_values, CAL[0]);
-        float db = distance_squared(read_values, CAL[1]);
-        float dy = distance_squared(read_values, CAL[2]);
-        float dd = distance_squared(read_values, CAL[3]);
+        float dr = distance_squared(read_values, CAL[sensor][0]);
+        float db = distance_squared(read_values, CAL[sensor][1]);
+        float dy = distance_squared(read_values, CAL[sensor][2]);
+        float dd = distance_squared(read_values, CAL[sensor][3]);
 
         // Serial.printf("%f %f %f %f\n", dr, db, dy, dd);
 
@@ -113,16 +123,18 @@ void read_color() {
 
                 for (int s = 0; s < NUM_SENSORS; s++) {
                         digitalWrite(LED_PINS[s][c], HIGH);
+                        delay(DEFAULT_LED_MS);
                         voltage_values[s][c] = average_color_read(COLOR_PINS[s], DEFAULT_SAMPLE) - brightness_offset[s];
                         d_v_values[s][c] = voltage_values[s][c]; 
+                        // delay(DEFAULT_LED_MS);
                         digitalWrite(LED_PINS[s][c], LOW);
                         delay(DEFAULT_LED_MS); // For some reason causes readings to be 0?
                 }
 
         }
         
-        detected_colors[0] = find_color_helper(voltage_values[0]);
-        detected_colors[1] = find_color_helper(voltage_values[1]);
+        detected_colors[0] = find_color_helper(voltage_values[0], 0);
+        detected_colors[1] = find_color_helper(voltage_values[1], 1);
     
 }
 
