@@ -7,11 +7,11 @@
 #include "lane_follow.h"
 #include "motor_driver.h"
 #include "color_sense.h"
+#include "distance.h"
 
-extern Colors detected_colors[NUM_SENSORS]; // filled by read_color(): [0] Left, [1] Right
-const char* colorName(Colors c); // defined in color_sense.cpp
+extern Colors detected_colors[NUM_SENSORS]; // colors detected by read_color()
 
-const Colors LANE_COLOR = BLUE_t; // lane color to follow
+const Colors LANE_COLOR = YELLOW_t; // lane color to follow
 const int STRAIGHT_PWM = 120; // both wheels when going straight (0-255)
 const int TURN_PWM = 120; // outer wheel while turning (inner wheel stops)
 
@@ -34,6 +34,12 @@ bool laneFollowUpdate() {
         return false;
     }
 
+    // if (collisionUpdate()) { // true while something is too close
+    //     drive(0, 0);
+    //     Serial.println("obstacle: waiting");
+    //     return true; // still running: resumes once it clears
+    // }
+    
     read_color();
     bool left = (detected_colors[0] == LANE_COLOR);
     bool right = (detected_colors[1] == LANE_COLOR);
@@ -43,15 +49,16 @@ bool laneFollowUpdate() {
         drive(STRAIGHT_PWM, STRAIGHT_PWM);
         move = "straight";
     } else if (left) {
-        drive(0, TURN_PWM);
+        drive(TURN_PWM, 0);
         move = "turn LEFT";
     } else if (right) {
-        drive(TURN_PWM, 0);
+        drive(0, TURN_PWM);
         move = "turn RIGHT";
     }
 
-    Serial.printf("L %-6s R %-6s -> %s\n",
-                  colorName(detected_colors[0]), colorName(detected_colors[1]), move);
+    // Serial.printf("L %-6s R %-6s -> %s\n",
+    //               colorName(detected_colors[0]), colorName(detected_colors[1]), move);
+    // debug_color_print();
     return true;
 }
 
@@ -59,8 +66,12 @@ bool laneFollowUpdate() {
 void laneTestLoop() {
     while (Serial.available()) {
         if (Serial.read() == '\n') {
-            if (running) laneFollowStop();
-            else laneFollowStart();
+            if (running) {
+                laneFollowStop();
+            }
+            else {
+                laneFollowStart();
+            }
         }
     }
     laneFollowUpdate();

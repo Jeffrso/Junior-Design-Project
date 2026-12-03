@@ -15,6 +15,7 @@ void setup() {
   while (!Serial && millis() - serialWaitStart < 3000) {
     delay(10); // wait up to 3 s for serial monitor so startup prints aren't lost
   }
+  Serial.println("Serial monitor connected");
   Serial.println("\n=== boot ===");
   motorSetup();
   // colorSetup(); // color sensor LEDs off before IR baseline is taken
@@ -24,49 +25,51 @@ void setup() {
     return; // bench tests don't need WiFi
   }
 
-  if (PARTNER_MODE) {
-    partnerSetup();
-  } else if (MOTION_MODE) {
-    motionSetup(); // bot motions milestone (motion_states.cpp)
-  } else {
-    stateMachineSetup(); // state machine milestone (state_machine.cpp)
-  }
+  // if (PARTNER_MODE) {
+  //   partnerSetup();
+  // } else if (MOTION_MODE) {
+  //   motionSetup(); // bot motions milestone (motion_states.cpp)
+  // } else {
+  //   stateMachineSetup(); // state machine milestone (state_machine.cpp)
+  // }
 
-  if (!TEST_MODE) {
-    webSocket_ini(); // test mode doesn't need WiFi
-  }
+  // if (!TEST_MODE) {
+  //   webSocket_ini(); // test mode doesn't need WiFi
+  // }
 }
 
 void loop() {
+  // Serial.println("Right before running laneTestLoop");
   if (LANE_TEST_MODE) {
+    // Serial.println("Running laneTestLoop");
     laneTestLoop(); // Enter = start/stop
     return;
   }
-  if (STATE_TEST_MODE) {
-    updateState();
-    collisionTestLoop(); // Runs entire state machine loop (reads sensor + runs motors)
-    return;
-  }
-  if (COLLISION_TEST_MODE) {
-    collisionTestLoop(); // prints sensor data
-    return;
-  }
-  if (MOTOR_TEST_MODE) {
-    drive_forward(0, 200); // both motors forward
-    drive_forward(1, 200);
-    delay(500);
-    return;
-  }
-  if (!TEST_MODE) {
-    webSocket_loop(); // check for new pings from server
-  }
-
-  collisionUpdate(); // keep obstacle decision up to date (obstacleAhead())
-  if (PARTNER_MODE) {
-    partnerUpdate();
-  } else if (MOTION_MODE) {
-    motionUpdate(); // Enter = next motion, websocket MOVE command = jump to that motion
-  } else {
-    stateMachineUpdate(); // Enter = next state, websocket STATE command = jump to that state
-  }
+  // if (STATE_TEST_MODE) {
+  //   updateState();
+  //   collisionTestLoop(); // Runs entire state machine loop (reads sensor + runs motors)
+  //   return;
+  // }
+  // if (COLLISION_TEST_MODE) {
+  //   collisionTestLoop(); // prints sensor data
+  //   return;
+  // }
+  // if (MOTOR_TEST_MODE) {
+  //   drive_forward(0, 200); // both motors forward
+  //   drive_forward(1, 200);
+  //   delay(500);
+  //   return;
+  // }
+  // if (!TEST_MODE) {
+  //   webSocket_loop(); // check for new pings from server
+  // }
+  Serial.println("collision update?");
+  // collisionUpdate(); // keep obstacle decision up to date (obstacleAhead())
+  // if (PARTNER_MODE) {
+  //   partnerUpdate();
+  // } else if (MOTION_MODE) {
+  //   motionUpdate(); // Enter = next motion, websocket MOVE command = jump to that motion
+  // } else {
+  //   stateMachineUpdate(); // Enter = next state, websocket STATE command = jump to that state
+  // }
 }

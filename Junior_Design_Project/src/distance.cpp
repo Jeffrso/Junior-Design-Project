@@ -61,7 +61,7 @@ static int getAveragedPeak(){
 
 bool collisionUpdate() {
   currentPeakMv = getAveragedPeak();
-  if (currentPeakMv < (baselineMv - THRESHOLD_MV)) {
+  if (currentPeakMv > (baselineMv + THRESHOLD_MV)) {
     obstacle = true;
   } else if (currentPeakMv < (baselineMv + (THRESHOLD_MV / 2))) {
     // prevent flickering at the edge??

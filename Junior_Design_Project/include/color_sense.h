@@ -16,7 +16,6 @@ const uint8_t LED_PINS[2][3] = { // each sensor's own RGB LED: {red, green, blue
 
 };
 
-
 typedef enum {
         RED_t,
         BLUE_t,
@@ -24,8 +23,10 @@ typedef enum {
         BLACK_t,
         NONE_t
 } Colors;
+
 float average_color_read(uint8_t pin, uint8_t sample_size);
 void init_color_sensor();
 void calibrate_color_sensor(uint8_t pin, uint8_t sensor_num);
 void read_color();
 void debug_color_print();
+const char* colorName(Colors c);

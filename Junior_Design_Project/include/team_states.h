@@ -2,7 +2,7 @@
 #pragma once
 
 // true = run partner demo (instead of motion states or state machine)
-const bool PARTNER_MODE = true;
+const bool PARTNER_MODE = false;
 
 // true = stop for obstacles (IR sensor) while driving
 const bool PARTNER_OBSTACLE_STOP = true;

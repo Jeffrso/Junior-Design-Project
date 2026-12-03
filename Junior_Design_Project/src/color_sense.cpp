@@ -20,12 +20,11 @@ const float CAL[2][4][3] = {
   }
 };
 
-float brightness_offset[NUM_SENSORS] = {0};
 Colors detected_colors[NUM_SENSORS] = {NONE_t, NONE_t};
+float brightness_offset[NUM_SENSORS] = {0};
 //debugging variable
 float d_v_values[NUM_SENSORS][NUM_COLORS] = {{0}, {0}};
  
-
 //copied from old code, used as reference
 // const float CAL[4][3] = { 
 //         {0.11, .15, 0.03}, // red
