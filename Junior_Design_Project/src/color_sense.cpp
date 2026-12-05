@@ -122,10 +122,10 @@ void read_color() {
 
                 for (int s = 0; s < NUM_SENSORS; s++) {
                         digitalWrite(LED_PINS[s][c], HIGH);
-                        delay(DEFAULT_LED_MS);
+                        // delay(DEFAULT_LED_MS);
                         voltage_values[s][c] = average_color_read(COLOR_PINS[s], DEFAULT_SAMPLE) - brightness_offset[s];
                         d_v_values[s][c] = voltage_values[s][c]; 
-                        // delay(DEFAULT_LED_MS);
+                        // delay(DEFAULT_LED_MS - DEFAULT_SAMPLE); // For some reason causes readings to be 0?
                         digitalWrite(LED_PINS[s][c], LOW);
                         delay(DEFAULT_LED_MS); // For some reason causes readings to be 0?
                 }

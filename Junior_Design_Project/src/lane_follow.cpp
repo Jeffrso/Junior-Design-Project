@@ -11,7 +11,7 @@
 
 extern Colors detected_colors[NUM_SENSORS]; // colors detected by read_color()
 
-const Colors LANE_COLOR = YELLOW_t; // lane color to follow
+const Colors LANE_COLOR = BLUE_t; // lane color to follow
 const int STRAIGHT_PWM = 120; // both wheels when going straight (0-255)
 const int TURN_PWM = 120; // outer wheel while turning (inner wheel stops)
 
@@ -56,8 +56,8 @@ bool laneFollowUpdate() {
         move = "turn RIGHT";
     }
 
-    // Serial.printf("L %-6s R %-6s -> %s\n",
-    //               colorName(detected_colors[0]), colorName(detected_colors[1]), move);
+    Serial.printf("L %-6s R %-6s -> %s\n",
+           colorName(detected_colors[0]), colorName(detected_colors[1]), move);
     // debug_color_print();
     return true;
 }

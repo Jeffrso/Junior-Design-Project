@@ -3,7 +3,7 @@
 #define MAX_VOLTS 3.3
 #define min(a,b) (((a) < (b)) ? (a) : (b))
 #define DEFAULT_LED_MS 50
-#define DEFAULT_SAMPLE 1
+#define DEFAULT_SAMPLE 50
 #define NUM_SENSORS 2
 #define NUM_COLORS 3
 #define THRESHOLD 2
