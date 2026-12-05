@@ -1,7 +1,15 @@
 
 #include "distance.h"
 
-const int THRESHOLD_MV = 10; // threshold to surpass (once we have change exceeding this, stop)
+// 10 mv threshold =  12 cm away
+// 8 mv threshold = 17 cm away
+// 6 mv threshold = 18 cm away
+// 5 mv threshold = 22 cm away
+// 15 mv = 13 cm away
+
+
+
+const int THRESHOLD_MV =8; // threshold to surpass (once we have change exceeding this, stop)
 //const int PAIRS = 8; // on/off pairs per reading (16 ms, averages out light flicker)
 const int SETTLE_US = 1000; // let photodiode settle after switching LEDs
 
@@ -16,23 +24,6 @@ static void setLeds(uint8_t level) {
   digitalWrite(IR_LED_PIN, level);
   digitalWrite(IR_LED_PIN_2, level);
 }
-
-// One reading: average of (LEDs on - LEDs off)
-// static int readReflection() {
-//   long diffSum = 0, offSum = 0;
-//   for (int i = 0; i < PAIRS; i++) {
-//     setLeds(HIGH);
-//     delayMicroseconds(SETTLE_US);
-//     int on = analogReadMilliVolts(IR_SENSE_PIN);
-//     setLeds(LOW);
-//     delayMicroseconds(SETTLE_US);
-//     int off = analogReadMilliVolts(IR_SENSE_PIN);
-//     diffSum += on - off;
-//     offSum += off;
-//   }
-//   roomMv = offSum / PAIRS;
-//   return diffSum / PAIRS;
-// }
 
 static int maxVoltage() {
   setLeds(HIGH);
@@ -63,7 +54,7 @@ static int getAveragedPeak(){
 
 bool collisionUpdate() {
   currentPeakMv = getAveragedPeak();
-  if (currentPeakMv < (baselineMv - THRESHOLD_MV)) {
+  if (currentPeakMv > (baselineMv + THRESHOLD_MV)) {
     obstacle = true;
   } else if (currentPeakMv < (baselineMv + (THRESHOLD_MV / 2))) {
     // prevent flickering at the edge??
@@ -91,16 +82,6 @@ void irSensorSetup() {
   
 }
 
-
-// bool collisionUpdate() {
-//   signalMv = readReflection() - baselineMv;
-//   if (signalMv > THRESHOLD_MV + baselineMv) {
-//     obstacle = true;
-//   } else if (signalMv < THRESHOLD_MV / 2) {
-//     obstacle = false; // clears a bit farther out, so it doesn't flicker at the edge
-//   }
-//   return obstacle;
-// }
 
 bool obstacleAhead() {
   return obstacle;
