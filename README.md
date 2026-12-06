@@ -13,7 +13,7 @@ The following schematic describes the final design of the board.
 
 ![Final Schematic Layout](Documents/assets/sche_lay.png)
 
-# Updated Board
+# Updated Board (12/4/27)
 
 ## Design
 ![Revised PCB Design](Documents/assets/rev_PCB.png)
