@@ -22,7 +22,7 @@ The revised PCB can be used in place of the original board and contains all the 
 
 The following schematic describes the revised design of the board.
 
-![Final Schematic Layout](Documents/assets/rev_sche_lay.png)
+![Final Revised Schematic Layout](Documents/assets/rev_sche_lay.png)
 
 ## Change Log
 A full spreadsheet containing the necessary changes to the original board printed (V1.0) can be found [here](https://docs.google.com/spreadsheets/d/1jOxVCN8rMH7hoqW3bxwexozaphAtDnOuEYtlF2BTI-U/edit?usp=sharing).
