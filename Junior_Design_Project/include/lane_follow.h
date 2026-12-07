@@ -8,3 +8,6 @@ void laneFollowStart(); // start following lane (color = LANE_COLOR in lane_foll
 void laneFollowStop(); // stop motors
 bool laneFollowUpdate(); // call every loop(): returns false when not running
 void laneTestLoop(); // used when LANE_TEST_MODE is true
+bool findLaneUpdate();
+void findLaneStart();
+void setLaneColor(Colors c);

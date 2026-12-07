@@ -11,11 +11,17 @@
 
 extern Colors detected_colors[NUM_SENSORS]; // colors detected by read_color()
 
-const Colors LANE_COLOR = RED_t; // lane color to follow
+static Colors LANE_COLOR = RED_t; // lane color to follow
 const int STRAIGHT_PWM = 60; // both wheels when going straight (0-255)
 const int TURN_PWM = 45; // outer wheel while turning (inner wheel stops)
 
 static bool running = false;
+static int findHits = 0;
+static int find_threshold = 4;
+
+void setLaneColor(Colors c) { 
+    LANE_COLOR = c; 
+}
 
 void laneFollowStart() {
     init_color_sensor(); // color sensor LED pins as outputs
@@ -61,6 +67,41 @@ bool laneFollowUpdate() {
     // debug_color_print();
     return true;
 }
+
+// For finding the lane:
+
+void findLaneStart() {
+    init_color_sensor();
+    findHits = 0;
+    running = false;           // make sure lane follow isn't also on
+    Serial.printf("searching for the %s lane\n", colorName(LANE_COLOR));
+}
+
+// true once the lane is found.
+bool findLaneUpdate() {
+    if (collisionUpdate()) {   
+        drive(0, 0);  // maybe modify so it like goes backwards and can get unstick
+        return false;
+    }
+
+    read_color();
+    bool seen = (detected_colors[0] == LANE_COLOR) ||
+                (detected_colors[1] == LANE_COLOR);
+
+    findHits = seen ? findHits + 1 : 0;
+
+    // currently have this at 4 but should probs be way higher to account for randomness
+    if (findHits >= find_threshold) {
+        drive(0, 0);
+        Serial.println("lane found");
+        return true;
+    }
+
+    drive(STRAIGHT_PWM, STRAIGHT_PWM);
+    return false;
+}
+
+
 
 // LANE_TEST_MODE: Enter toggles start / stop
 void laneTestLoop() {

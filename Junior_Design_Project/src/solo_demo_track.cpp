@@ -1,0 +1,112 @@
+#include "distance.h"
+#include <Arduino.h>
+#include "motor_driver.h"
+#include "color_sense.h"
+#include "lane_follow.h"
+
+
+
+// In the order the robot goes through:
+typedef enum {
+    STATE_INITIALIZE,       // 1
+    STATE_IDLE,             // 2
+    STATE_DRIVE_WALL_TURN,  // 3
+    STATE_FIND_LANE,        // 4
+    STATE_LANE_FOLLOW,      // 5
+    STATE_TURN,             // 6
+    STATE_RETURN_HOME      // 7
+} RobotState;
+
+
+RobotState currentState = STATE_INITIALIZE;
+unsigned long stateStartMs = 0; // when we entered current stateobotState currentStat
+Colors targetColor = RED_t;
+
+
+void startFinding(Colors color) {
+    targetColor = color;
+    setLaneColor(color);
+    findLaneStart();               
+    currentState = STATE_FIND_LANE;
+}
+
+unsigned long timeInState() {
+    return millis() - stateStartMs;   // safe across millis() rollover
+}
+
+// from distance demo
+static void setStop() {
+    drive_forward(0, 0);
+    drive_forward(1, 0);
+}
+
+void loop() {
+
+    switch (currentState) {
+        case STATE_INITIALIZE:   
+        // whatever we need for setup stuff should happen here
+        currentState = STATE_DRIVE_WALL_TURN;
+
+        break;
+        case STATE_IDLE:    
+        setStop();
+
+        break;
+        case STATE_DRIVE_WALL_TURN:  
+        // drive straight into obstacle and then stop
+        drive_forward(1, 100);
+        drive_forward(0, 100);
+
+        if (collisionUpdate()) {
+            setStop();
+            delay(50);
+            // TURN 180 DEGREES BACKKKKKK plz how to do
+            // start w red lane
+            startFinding(RED_t);
+
+        }
+        
+        break;
+        case STATE_FIND_LANE:   
+        if (findLaneUpdate()) {
+            // maybe we should turn a little here too just to start off straight on lane
+            laneFollowStart();         // runs once
+            currentState = STATE_LANE_FOLLOW;
+        }
+        break;
+        
+        case STATE_LANE_FOLLOW: 
+        
+        laneFollowStart();
+
+        if (collisionUpdate()) {
+            laneFollowStop();
+                // idk turn here or wiggle smthn?????????
+                if (targetColor != YELLOW_t) {
+                    startFinding(YELLOW_t);
+                } else {
+                    currentState = STATE_RETURN_HOME;
+                }
+            } else {
+                laneFollowUpdate();
+            }
+
+        break;
+        case STATE_RETURN_HOME:   
+        // 90 degre turn but also idk how to like fix if we ended at an 
+        // angle we would need a diff turn amount????
+        // maybe we can turn until there is no more object
+
+        drive_forward(1, 100);
+        drive_forward(0, 100);
+
+        if (collisionUpdate()) {
+            delay(50);
+            currentState = STATE_IDLE;
+        }
+        
+        break;
+        default:                    
+        break;
+    }
+}
