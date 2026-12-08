@@ -21,6 +21,7 @@ void setup() {
   motorSetup();
   // colorSetup(); // color sensor LEDs off before IR baseline is taken
   irSensorSetup();
+  // init_color_sensor();
 
   if (LANE_TEST_MODE || COLLISION_TEST_MODE || MOTOR_TEST_MODE) {
     return; // bench tests don't need WiFi
@@ -54,20 +55,22 @@ void loop() {
   // if (COLLISION_TEST_MODE) {
   //   collisionTestLoop(); // prints sensor data
   //   return;
+  // } 
+  // debug_color_print();
+  // if (MOTOR_TEST_MODE) {
+  //   drive_forward(0, 0); // both motors forward
+  //   drive_forward(1, 60);
+  //   delay(3800);
+  //   drive_forward(0, 0); // both motors forward
+  //   drive_forward(1, 0);
+  //   // return;
   // }
-  if (MOTOR_TEST_MODE) {
-    drive_forward(0, 0); // both motors forward
-    drive_forward(1, 60);
-    delay(3800);
-    drive_forward(0, 0); // both motors forward
-    drive_forward(1, 0);
-    // return;
-  }
-  delay(100000);
+  // delay(1000);
+  laneTestLoop();
   // if (!TEST_MODE) {
   //   webSocket_loop(); // check for new pings from server
   // }
-  Serial.println("collision update?");
+  // Serial.println("collision update?");
   // collisionUpdate(); // keep obstacle decision up to date (obstacleAhead())
   // if (PARTNER_MODE) {
   //   partnerUpdate();

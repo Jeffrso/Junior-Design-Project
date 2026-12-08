@@ -7,7 +7,7 @@
 
 const float CAL[2][4][3] = {
   { // LEFT
-    {0.0826, 0.0539, 0.1401}, // red
+    {0.111480, 0.0539, 0.1401}, // red
     {0.0385, 0.2411, 0.5081}, // blue
     {0.2264, 0.4255, 0.2731}, // yellow
     {0.0245, 0.0501, 0.1344}  // black
@@ -34,15 +34,11 @@ float d_v_values[NUM_SENSORS][NUM_COLORS] = {{0}, {0}};
 // };
 
 
-Colors check_red(float red_voltage, uint8_t sensor_num) {
-        float dr = CAL[sensor_num][0][0] - red_voltage; // distance from red component
-        float db = CAL[sensor_num][3][0] - red_voltage; // distance from black component
-
-        float min_distance = min(dr, db);
-
-        if (min_distance == dr) {
+Colors check_red(float red_voltage) {
+        if (red_voltage > 0.06) {
                 return RED_t;
         } else return BLACK_t;
+
 }
 
 void init_color_sensor() {
@@ -122,7 +118,7 @@ Colors find_color_helper(float *read_values, uint8_t sensor) {
         else if (dd == min_distance) seen_color = BLACK_t;
 
         if (seen_color == BLACK_t || seen_color == RED_t) {
-                seen_color = check_red(read_values[0], sensor);
+                seen_color = check_red(read_values[0]);
         }
 
         return seen_color;

@@ -12,8 +12,8 @@
 extern Colors detected_colors[NUM_SENSORS]; // colors detected by read_color()
 
 static Colors LANE_COLOR = RED_t; // lane color to follow
-const int STRAIGHT_PWM = 60; // both wheels when going straight (0-255)
-const int TURN_PWM = 45; // outer wheel while turning (inner wheel stops)
+const int STRAIGHT_PWM = 45; // both wheels when going straight (0-255)
+const int TURN_PWM = 40; // outer wheel while turning (inner wheel stops)
 
 static bool running = false;
 static int findHits = 0;
@@ -42,7 +42,7 @@ bool laneFollowUpdate() {
 
     if (collisionUpdate()) { // true while something is too close
         drive(0, 0);
-        Serial.println("obstacle: waiting");
+        // Serial.println("obstacle: waiting");
         return true; // still running: resumes once it clears
     }
     
@@ -62,8 +62,8 @@ bool laneFollowUpdate() {
         move = "turn RIGHT";
     }
 
-    // Serial.printf("L %-6s R %-6s -> %s\n",
-    //        colorName(detected_colors[0]), colorName(detected_colors[1]), move);
+    Serial.printf("L %-6s R %-6s -> %s\n",
+           colorName(detected_colors[0]), colorName(detected_colors[1]), move);
     // debug_color_print();
     return true;
 }
