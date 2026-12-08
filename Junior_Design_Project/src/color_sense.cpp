@@ -34,6 +34,17 @@ float d_v_values[NUM_SENSORS][NUM_COLORS] = {{0}, {0}};
 // };
 
 
+Colors check_red(float red_voltage, uint8_t sensor_num) {
+        float dr = CAL[sensor_num][0][0] - red_voltage; // distance from red component
+        float db = CAL[sensor_num][3][0] - red_voltage; // distance from black component
+
+        float min_distance = min(dr, db);
+
+        if (min_distance == dr) {
+                return RED_t;
+        } else return BLACK_t;
+}
+
 void init_color_sensor() {
         //LEDs for sensor
         for (int s = 0; s < NUM_SENSORS; s++) {
@@ -91,8 +102,9 @@ void calibrate_color_sensor(uint8_t pin, uint8_t sensor_num) {
       brightness_offset[sensor_num] = average_color_read(pin, DEFAULT_SAMPLE);
 }
 
-
+//sensor is 0 for left and 1 for right
 Colors find_color_helper(float *read_values, uint8_t sensor) {
+        Colors seen_color = NONE_t;
 
         float dr = distance_squared(read_values, CAL[sensor][0]);
         float db = distance_squared(read_values, CAL[sensor][1]);
@@ -103,13 +115,17 @@ Colors find_color_helper(float *read_values, uint8_t sensor) {
 
         float min_distance = min(dy, min(dd, min(dr, db)));
 
-        if (min_distance >= THRESHOLD) return NONE_t;
-        else if (dr == min_distance) return RED_t;
-        else if (db == min_distance) return BLUE_t;
-        else if (dy == min_distance) return YELLOW_t;
-        else if (dd == min_distance) return BLACK_t;
+        if (min_distance >= THRESHOLD) seen_color = NONE_t;
+        else if (dr == min_distance) seen_color = RED_t;
+        else if (db == min_distance) seen_color = BLUE_t;
+        else if (dy == min_distance) seen_color = YELLOW_t;
+        else if (dd == min_distance) seen_color = BLACK_t;
 
-        return NONE_t;
+        if (seen_color == BLACK_t || seen_color == RED_t) {
+                seen_color = check_red(read_values[0], sensor);
+        }
+
+        return seen_color;
 }
 
 
