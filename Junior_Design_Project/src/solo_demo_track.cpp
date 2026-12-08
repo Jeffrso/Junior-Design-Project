@@ -6,8 +6,6 @@
 #include "solo_demo_track.h"
 
 
-
-
 // In the order the robot goes through:
 typedef enum {
     STATE_INITIALIZE,       // 1
@@ -42,13 +40,30 @@ static void setStop() {
     drive_forward(1, 0);
 }
 
+static void setFoward() {
+    drive_forward(0, 45);
+    drive_forward(1, 45);
+}
+
 static void turn180deg() {
     drive_forward(0, 0); // both motors forward
     drive_forward(1, 60);
     delay(3800);
 }
 
-void cycle() {
+static void turntiny() {
+    drive_forward(0, 0); // both motors forward
+    drive_forward(1, 50);
+    delay(500);
+}
+
+static void turn90deg() {
+    drive_forward(0, 0); // both motors forward
+    drive_forward(1, 60);
+    delay(1900);
+}
+
+void updateLaneStateThing() {
     switch (currentState) {
         case STATE_INITIALIZE:   
         // whatever we need for setup stuff should happen here
@@ -67,17 +82,20 @@ void cycle() {
         if (collisionUpdate()) {
             setStop();
             delay(50);
-            // TURN 180 DEGREES BACKKKKKK plz how to do
+            turn180deg();
             // start w red lane
             startFinding(RED_t);
 
         }
         
         break;
-        case STATE_FIND_LANE:   
+        case STATE_FIND_LANE: 
+
+        setFoward(); 
         if (findLaneUpdate()) {
             // maybe we should turn a little here too just to start off straight on lane
             laneFollowStart();         // runs once
+            turntiny();
             currentState = STATE_LANE_FOLLOW;
         }
         break;
@@ -90,6 +108,7 @@ void cycle() {
             laneFollowStop();
                 // idk turn here or wiggle smthn?????????
                 if (targetColor != YELLOW_t) {
+                    turn90deg();
                     startFinding(YELLOW_t);
                 } else {
                     currentState = STATE_RETURN_HOME;
@@ -104,11 +123,10 @@ void cycle() {
         // angle we would need a diff turn amount????
         // maybe we can turn until there is no more object
 
-        drive_forward(1, 100);
-        drive_forward(0, 100);
+        drive_forward(1, 80);  
+        drive_forward(0, 80);
 
         if (collisionUpdate()) {
-            delay(50);
             currentState = STATE_IDLE;
         }
         

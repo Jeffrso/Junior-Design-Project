@@ -8,7 +8,7 @@
 #define REVERSE_2 13 // motor 1
 
 // true = motor bench test (no WiFi / no state machine, both motors forward at 200)
-const bool MOTOR_TEST_MODE = true;
+const bool MOTOR_TEST_MODE = false;
 
 // Calibration Related Things
 const uint8_t LEFT_MOTOR = 0; // SWAP IF TURNS GO WRONG WAY

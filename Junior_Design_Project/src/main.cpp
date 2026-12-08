@@ -40,6 +40,9 @@ void setup() {
 }
 
 void loop() {
+
+updateLaneStateThing();
+
   // Serial.println("Right before running laneTestLoop");
   // if (LANE_TEST_MODE) {
   //   // Serial.println("Running laneTestLoop");
@@ -63,7 +66,6 @@ void loop() {
     drive_forward(1, 0);
     // return;
   }
-  delay(100000);
   // if (!TEST_MODE) {
   //   webSocket_loop(); // check for new pings from server
   // }
