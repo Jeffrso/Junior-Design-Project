@@ -41,6 +41,9 @@ void setup() {
 }
 
 void loop() {
+
+updateLaneStateThing();
+
   // Serial.println("Right before running laneTestLoop");
   // if (LANE_TEST_MODE) {
   //   // Serial.println("Running laneTestLoop");
