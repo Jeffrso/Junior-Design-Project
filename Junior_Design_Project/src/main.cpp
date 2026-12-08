@@ -1,13 +1,14 @@
 #include <Arduino.h>
-#include "state_machine.h"
-#include "motion_states.h"
+// #include "state_machine.h"
+// #include "motion_states.h"
 #include "web.h"
 #include "distance.h"
 #include "motor_driver.h"
-#include "distancedemo.h"
+// #include "distancedemo.h"
 #include "color_sense.h"
 #include "lane_follow.h"
-#include "team_states.h"
+// #include "team_states.h"
+#include "solo_demo_track.h"
 
 void setup() {
   Serial.begin(115200);
@@ -40,11 +41,11 @@ void setup() {
 
 void loop() {
   // Serial.println("Right before running laneTestLoop");
-  if (LANE_TEST_MODE) {
-    // Serial.println("Running laneTestLoop");
-    laneTestLoop(); // Enter = start/stop
-    return;
-  }
+  // if (LANE_TEST_MODE) {
+  //   // Serial.println("Running laneTestLoop");
+  //   laneTestLoop(); // Enter = start/stop
+  //   return;
+  // }
   // if (STATE_TEST_MODE) {
   //   updateState();
   //   collisionTestLoop(); // Runs entire state machine loop (reads sensor + runs motors)
@@ -54,12 +55,15 @@ void loop() {
   //   collisionTestLoop(); // prints sensor data
   //   return;
   // }
-  // if (MOTOR_TEST_MODE) {
-  //   drive_forward(0, 200); // both motors forward
-  //   drive_forward(1, 200);
-  //   delay(500);
-  //   return;
-  // }
+  if (MOTOR_TEST_MODE) {
+    drive_forward(0, 0); // both motors forward
+    drive_forward(1, 60);
+    delay(3800);
+    drive_forward(0, 0); // both motors forward
+    drive_forward(1, 0);
+    // return;
+  }
+  delay(100000);
   // if (!TEST_MODE) {
   //   webSocket_loop(); // check for new pings from server
   // }

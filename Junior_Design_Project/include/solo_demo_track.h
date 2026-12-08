@@ -4,4 +4,5 @@
 static void setStop();
 void startFinding(Colors color);
 unsigned long timeInState();
-
+extern void setLaneColor(Colors c);
+void cycle();
