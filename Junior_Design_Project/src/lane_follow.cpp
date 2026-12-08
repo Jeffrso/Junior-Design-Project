@@ -17,7 +17,7 @@ const int TURN_PWM = 40; // outer wheel while turning (inner wheel stops)
 
 static bool running = false;
 static int findHits = 0;
-static int find_threshold = 4;
+static int find_threshold = 2;
 
 void setLaneColor(Colors c) { 
     LANE_COLOR = c; 

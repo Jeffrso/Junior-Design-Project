@@ -21,7 +21,7 @@ void setup() {
   motorSetup();
   // colorSetup(); // color sensor LEDs off before IR baseline is taken
   irSensorSetup();
-  // init_color_sensor();
+  init_color_sensor();
 
   if (LANE_TEST_MODE || COLLISION_TEST_MODE || MOTOR_TEST_MODE) {
     return; // bench tests don't need WiFi
@@ -69,7 +69,7 @@ updateLaneStateThing();
   //   // return;
   // }
   // delay(1000);
-  laneTestLoop();
+  // laneTestLoop();
   // if (!TEST_MODE) {
   //   webSocket_loop(); // check for new pings from server
   // }

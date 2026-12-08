@@ -13,12 +13,12 @@ typedef enum {
     STATE_DRIVE_WALL_TURN,  // 3
     STATE_FIND_LANE,        // 4
     STATE_LANE_FOLLOW,      // 5
-    STATE_TURN,             // 6
-    STATE_RETURN_HOME      // 7
+    STATE_RETURN_HOME      // 6
 } RobotState;
 
 
 RobotState currentState = STATE_INITIALIZE;
+const int STRAIGHT_PWM = 45;
 unsigned long stateStartMs = 0; // when we entered current stateobotState currentStat
 Colors targetColor = RED_t;
 
@@ -41,8 +41,8 @@ static void setStop() {
 }
 
 static void setFoward() {
-    drive_forward(0, 45);
-    drive_forward(1, 45);
+    drive_forward(0, STRAIGHT_PWM);
+    drive_forward(1, STRAIGHT_PWM);
 }
 
 static void turn180deg() {
@@ -66,6 +66,7 @@ static void turn90deg() {
 void updateLaneStateThing() {
     switch (currentState) {
         case STATE_INITIALIZE:   
+        delay(3000);
         // whatever we need for setup stuff should happen here
         currentState = STATE_DRIVE_WALL_TURN;
 
@@ -76,8 +77,8 @@ void updateLaneStateThing() {
         break;
         case STATE_DRIVE_WALL_TURN:  
         // drive straight into obstacle and then stop
-        drive_forward(1, 100);
-        drive_forward(0, 100);
+        drive_forward(1, STRAIGHT_PWM);
+        drive_forward(0, STRAIGHT_PWM);
 
         if (collisionUpdate()) {
             setStop();
@@ -86,15 +87,16 @@ void updateLaneStateThing() {
             // start w red lane
             startFinding(RED_t);
 
+
         }
         
         break;
         case STATE_FIND_LANE: 
-
+       
         setFoward(); 
         if (findLaneUpdate()) {
             // maybe we should turn a little here too just to start off straight on lane
-            laneFollowStart();         // runs once
+                   // runs once
             turntiny();
             currentState = STATE_LANE_FOLLOW;
         }
@@ -111,6 +113,7 @@ void updateLaneStateThing() {
                     turn90deg();
                     startFinding(YELLOW_t);
                 } else {
+                    turn90deg();
                     currentState = STATE_RETURN_HOME;
                 }
             } else {
@@ -123,8 +126,8 @@ void updateLaneStateThing() {
         // angle we would need a diff turn amount????
         // maybe we can turn until there is no more object
 
-        drive_forward(1, 80);  
-        drive_forward(0, 80);
+        drive_forward(1, STRAIGHT_PWM);  
+        drive_forward(0, STRAIGHT_PWM);
 
         if (collisionUpdate()) {
             currentState = STATE_IDLE;
