@@ -62,8 +62,8 @@ bool laneFollowUpdate() {
         move = "turn RIGHT";
     }
     // delay(500);
-    // Serial.printf("L %-6s R %-6s -> %s\n",
-    //        colorName(detected_colors[0]), colorName(detected_colors[1]), move);
+    Serial.printf("L %-6s R %-6s -> %s\n",
+           colorName(detected_colors[0]), colorName(detected_colors[1]), move);
     // debug_color_print();
     // drive(0,0);
     return true;

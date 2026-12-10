@@ -1,44 +1,42 @@
 #include "color_sense.h"
 
-// const float RED_CAL[NUM_COLORS] = {0.11, .15, 0.03};
-// const float BLUE_CAL[NUM_COLORS] = {0.09, 1.21, 0.31};
-// const float YELLOW_CAL[NUM_COLORS] = {0.4,1.54, 0.11};
-// const float BLACK_CAL[NUM_COLORS] =  {0.05, .21, .03};
-
-const float CAL[2][4][3] = {
-  { // LEFT
-    {0.111480, 0.0539, 0.1401}, // red
-    {0.0385, 0.2411, 0.5081}, // blue
-    {0.2264, 0.4255, 0.2731}, // yellow
-    {0.0245, 0.0501, 0.1344}  // black
-  },
-  { // RIGHT
-    {0.1438, 0.1110, 0.2358}, // red
-    {0.0681, 0.4057, 0.8015}, // blue
-    {0.3910, 0.7710, 0.4812}, // yellow
-    {0.0387, 0.0956, 0.2179}  // black
-  }
-};
+//use has be deprecated
+//  const float CAL[2][4][3] = {
+//   { // LEFT
+//     {0.111480, 0.0539, 0.1401}, // red
+//     {0.0385, 0.2411, 0.5081}, // blue
+//     {0.2264, 0.4255, 0.2731}, // yellow
+//     {0.0245, 0.0501, 0.1344}  // black
+//   },
+//   { // RIGHT
+//     {0.1438, 0.1110, 0.2358}, // red
+//     {0.0681, 0.4057, 0.8015}, // blue
+//     {0.3910, 0.7710, 0.4812}, // yellow
+//     {0.0387, 0.0956, 0.2179}  // black
+//   }
+// };
 
 Colors detected_colors[NUM_SENSORS] = {NONE_t, NONE_t};
 float brightness_offset[NUM_SENSORS] = {0};
+
 //debugging variable
 float d_v_values[NUM_SENSORS][NUM_COLORS] = {{0}, {0}};
- 
-//copied from old code, used as reference
-// const float CAL[4][3] = { 
-//         {0.11, .15, 0.03}, // red
-//         {0.09, 1.21, 0.31}, // blue
-//         {0.4,1.54, 0.11}, // yellow
-//         {0.05, .21, .03}  // black
-// };
 
 
-Colors check_red(float red_voltage) {
-        if (red_voltage > 0.055) {
-                return RED_t;
-        } else return BLACK_t;
+Colors determine_color(float red_voltage, float green_voltage, float blue_voltage) {
 
+        if (green_voltage >= 0.17) {
+                //a ratio is used because there isn't a fixed value that would work for both sensors
+                if (blue_voltage >= 4.0 * red_voltage) {
+                        return BLUE_t;
+                }
+
+                return YELLOW_t;
+        } else if (red_voltage > 0.06) {
+                  return RED_t;
+        } else {
+                return BLACK_t;
+        }
 }
 
 void init_color_sensor() {
@@ -60,17 +58,17 @@ void init_color_sensor() {
 }
 
 
-// calculate squared distance between two points
-float distance_squared(float *read_value, const float *ref_value) {
-        float distance = 0;
+// calculate squared distance between two points (deprecated Dec 10)
+// float distance_squared(float *read_value, const float *ref_value) {
+//         float distance = 0;
 
-        for (int i = 0; i < NUM_COLORS; i++) {
-                float difference = (ref_value[i] - read_value[i]);
-                distance += difference * difference;
-        }
+//         for (int i = 0; i < NUM_COLORS; i++) {
+//                 float difference = (ref_value[i] - read_value[i]);
+//                 distance += difference * difference;
+//         }
 
-        return distance;
-}
+//         return distance;
+// }
 
 
 //reads multiple samples from ADC and averages them
@@ -98,30 +96,28 @@ void calibrate_color_sensor(uint8_t pin, uint8_t sensor_num) {
       brightness_offset[sensor_num] = average_color_read(pin, DEFAULT_SAMPLE);
 }
 
-//sensor is 0 for left and 1 for right
+//sensor is 0 for left and 1 for right (Distance code has be deprecated)
 Colors find_color_helper(float *read_values, uint8_t sensor) {
-        Colors seen_color = NONE_t;
 
-        float dr = distance_squared(read_values, CAL[sensor][0]);
-        float db = distance_squared(read_values, CAL[sensor][1]);
-        float dy = distance_squared(read_values, CAL[sensor][2]);
-        float dd = distance_squared(read_values, CAL[sensor][3]);
+        // float dr = distance_squared(read_values, CAL[sensor][0]);
+        // float db = distance_squared(read_values, CAL[sensor][1]);
+        // float dy = distance_squared(read_values, CAL[sensor][2]);
+        // float dd = distance_squared(read_values, CAL[sensor][3]);
 
-        // Serial.printf("%f %f %f %f\n", dr, db, dy, dd);
+        // // Serial.printf("%f %f %f %f\n", dr, db, dy, dd);
 
-        float min_distance = min(dy, min(dd, min(dr, db)));
+        // float min_distance = min(dy, min(dd, min(dr, db)));
 
-        if (min_distance >= THRESHOLD) seen_color = NONE_t;
-        else if (dr == min_distance) seen_color = RED_t;
-        else if (db == min_distance) seen_color = BLUE_t;
-        else if (dy == min_distance) seen_color = YELLOW_t;
-        else if (dd == min_distance) seen_color = BLACK_t;
+        // if (min_distance >= THRESHOLD) seen_color = NONE_t;
+        // else if (dr == min_distance) seen_color = RED_t;
+        // else if (db == min_distance) seen_color = BLUE_t;
+        // else if (dy == min_distance) seen_color = YELLOW_t;
+        // else if (dd == min_distance) seen_color = BLACK_t;
 
-        if (seen_color == BLACK_t || seen_color == RED_t) {
-                seen_color = check_red(read_values[0]);
-        }
+        // if (seen_color == BLACK_t || seen_color == RED_t) {
+        return determine_color(read_values[0], read_values[1], read_values[2]);
+        // }
 
-        return seen_color;
 }
 
 

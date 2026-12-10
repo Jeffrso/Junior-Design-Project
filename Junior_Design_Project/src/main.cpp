@@ -43,15 +43,15 @@ void setup() {
 }
 
 void loop() {
- check_low_battery();
- delay(1000);
+//  check_low_battery();
+//  delay(1000);
 // updateLaneStateThing();
 // debug_color_print();
 
   // Serial.println("Right before running laneTestLoop");
   // if (LANE_TEST_MODE) {
   //   // Serial.println("Running laneTestLoop");
-    // laneTestLoop(); // Enter = start/stop
+    laneTestLoop(); // Enter = start/stop
   //   return;
   // }
   // if (STATE_TEST_MODE) {
