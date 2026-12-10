@@ -18,7 +18,7 @@ typedef enum {
 
 
 RobotState currentState = STATE_INITIALIZE;
-const int STRAIGHT_PWM = 45;
+const int STRAIGHT_PWM = 60;
 unsigned long stateStartMs = 0; // when we entered current stateobotState currentStat
 Colors targetColor = RED_t;
 
