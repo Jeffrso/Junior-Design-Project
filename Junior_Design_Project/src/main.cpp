@@ -9,6 +9,7 @@
 #include "lane_follow.h"
 // #include "team_states.h"
 #include "solo_demo_track.h"
+#include "joint_demo_track.h"
 
 void setup() {
   Serial.begin(115200);
@@ -42,7 +43,11 @@ void setup() {
 
 void loop() {
 
-updateLaneStateThing();
+  if (JOINT_MODE) {
+    jointDemoUpdate();
+    return;
+  }
+  updateLaneStateThing();
 
   // Serial.println("Right before running laneTestLoop");
   // if (LANE_TEST_MODE) {
