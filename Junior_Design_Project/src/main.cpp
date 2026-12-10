@@ -5,6 +5,7 @@
 #include "distance.h"
 #include "motor_driver.h"
 // #include "distancedemo.h"
+#include "battery.h"
 #include "color_sense.h"
 #include "lane_follow.h"
 // #include "team_states.h"
@@ -21,6 +22,7 @@ void setup() {
   motorSetup();
   // colorSetup(); // color sensor LEDs off before IR baseline is taken
   irSensorSetup();
+  battery_init();
   init_color_sensor();
 
   if (LANE_TEST_MODE || COLLISION_TEST_MODE || MOTOR_TEST_MODE) {
@@ -41,13 +43,15 @@ void setup() {
 }
 
 void loop() {
-
-updateLaneStateThing();
+ check_low_battery();
+ delay(1000);
+// updateLaneStateThing();
+// debug_color_print();
 
   // Serial.println("Right before running laneTestLoop");
   // if (LANE_TEST_MODE) {
   //   // Serial.println("Running laneTestLoop");
-  //   laneTestLoop(); // Enter = start/stop
+    // laneTestLoop(); // Enter = start/stop
   //   return;
   // }
   // if (STATE_TEST_MODE) {

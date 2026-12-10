@@ -1,6 +1,6 @@
 #include "distance.h"
 
-const int THRESHOLD_MV = 8; // threshold to surpass
+const int THRESHOLD_MV = 9; // threshold to surpass
 //const int PAIRS = 8; // on/off pairs per reading (16 ms, averages out light flicker)
 const int SETTLE_US = 1000; // let photodiode settle after switching LEDs
 

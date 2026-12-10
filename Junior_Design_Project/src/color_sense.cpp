@@ -35,7 +35,7 @@ float d_v_values[NUM_SENSORS][NUM_COLORS] = {{0}, {0}};
 
 
 Colors check_red(float red_voltage) {
-        if (red_voltage > 0.06) {
+        if (red_voltage > 0.055) {
                 return RED_t;
         } else return BLACK_t;
 
@@ -55,8 +55,8 @@ void init_color_sensor() {
         }
 
         // set the values of the ambient light for each sensor
-        // calibrate_color_sensor(COLOR_PINS[0], 0);
-        // calibrate_color_sensor(COLOR_PINS[1], 1);
+        calibrate_color_sensor(COLOR_PINS[0], 0);
+        calibrate_color_sensor(COLOR_PINS[1], 1);
 }
 
 
@@ -85,7 +85,7 @@ float average_color_read(uint8_t pin, uint8_t sample_size) {
         //   ((float)raw_value / ((1 << R_BITS) - 1)) * (float)MAX_VOLTS;
         //   Serial.printf("Pin %d, Sensor reads: %d\n", pin,raw_value);
           average_read += sensor_val;
-          delay(1);
+          delayMicroseconds(100);
       }
 
       average_read = average_read / sample_size;
@@ -137,7 +137,7 @@ void read_color() {
                         // delay(DEFAULT_LED_MS);
                         voltage_values[s][c] = average_color_read(COLOR_PINS[s], DEFAULT_SAMPLE) - brightness_offset[s];
                         d_v_values[s][c] = voltage_values[s][c]; 
-                        // delay(DEFAULT_LED_MS - DEFAULT_SAMPLE); // For some reason causes readings to be 0?
+                        delay(DEFAULT_LED_MS); // For some reason causes readings to be 0?
                         digitalWrite(LED_PINS[s][c], LOW);
                         delay(DEFAULT_LED_MS); // For some reason causes readings to be 0?
                 }
