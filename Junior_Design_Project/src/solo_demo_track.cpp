@@ -58,8 +58,8 @@ static void turntiny() {
 }
 
 static void turn90deg() {
-    drive_forward(0, 0); // both motors forward
-    drive_forward(1, 60);
+    drive_forward(0, 60); // both motors forward
+    drive_forward(1, 0);
     delay(1900);
 }
 
