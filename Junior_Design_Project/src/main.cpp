@@ -42,8 +42,8 @@ void setup() {
 
 void loop() {
 
-debug_color_print();
-delay(1000);
+// debug_color_print();
+// delay(500);
 
-
+  laneFollowUpdate();
 }

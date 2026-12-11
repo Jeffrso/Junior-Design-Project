@@ -25,17 +25,21 @@ float d_v_values[NUM_SENSORS][NUM_COLORS] = {{0}, {0}};
 
 Colors determine_color(float red_voltage, float green_voltage, float blue_voltage) {
 
-        if (green_voltage >= 0.17) {
-                //a ratio is used because there isn't a fixed value that would work for both sensors
-                if (blue_voltage >= 4.0 * red_voltage) {
-                        return BLUE_t;
-                }
+        // ratios are used because there isn't a fixed value that would work for both sensors
+        // (multiplication is used instead of division to avoid divide-by-zero)
 
-                return YELLOW_t;
-        } else if (red_voltage > 0.06) {
-                  return RED_t;
-        } else {
+        // blue is the only color with a high G/R (about 0.58 vs 0.26 or less for the rest)
+        if (green_voltage >= 0.4 * red_voltage) {
+                return BLUE_t;
+        }
+        // from here on, B/R separates the rest:
+        // black ~0.25-0.27, yellow ~0.39-0.40, red ~0.52-0.68
+        else if (blue_voltage < 0.33 * red_voltage) {
                 return BLACK_t;
+        } else if (blue_voltage < 0.46 * red_voltage) {
+                return YELLOW_t;
+        } else {
+                return RED_t;
         }
 }
 
@@ -129,12 +133,12 @@ void read_color() {
         for (int c = 0; c < NUM_COLORS; c++) {
 
                 for (int s = 0; s < NUM_SENSORS; s++) {
-                        // digitalWrite(LED_PINS[s][c], HIGH);
+                        digitalWrite(LED_PINS[s][c], HIGH);
                         // delay(DEFAULT_LED_MS);
                         voltage_values[s][c] = average_color_read(COLOR_PINS[s], DEFAULT_SAMPLE) - brightness_offset[s];
                         d_v_values[s][c] = voltage_values[s][c]; 
                         delay(DEFAULT_LED_MS); // For some reason causes readings to be 0?
-                        // digitalWrite(LED_PINS[s][c], LOW);
+                        digitalWrite(LED_PINS[s][c], LOW);
                         delay(DEFAULT_LED_MS); // For some reason causes readings to be 0?
                 }
 
