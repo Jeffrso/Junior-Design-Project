@@ -47,8 +47,8 @@ void updateState() {
 
     break;
     case D_REVERSE:
-    drive_forward(1, 100);
-    drive_forward(0, 100);
+    drive_reverse(1, 100);
+    drive_reverse(0, 100);
 
     if (millis() - reverseStartTime >= REVERSE_DURATION_MS) {
                     setStop();
