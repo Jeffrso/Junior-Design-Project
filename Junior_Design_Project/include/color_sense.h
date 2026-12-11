@@ -2,8 +2,8 @@
 #define R_BITS 12
 #define MAX_VOLTS 3.3
 #define min(a,b) (((a) < (b)) ? (a) : (b))
-#define DEFAULT_LED_MS 50
-#define DEFAULT_SAMPLE 50
+#define DEFAULT_LED_MS 10
+#define DEFAULT_SAMPLE 25
 #define NUM_SENSORS 2
 #define NUM_COLORS 3
 #define THRESHOLD 2
