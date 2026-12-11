@@ -16,6 +16,8 @@
 //   }
 // };
 
+
+
 Colors detected_colors[NUM_SENSORS] = {NONE_t, NONE_t};
 float brightness_offset[NUM_SENSORS] = {0};
 

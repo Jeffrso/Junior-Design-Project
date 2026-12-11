@@ -1,14 +1,17 @@
 #include <Arduino.h>
-#include "state_machine.h"
-#include "motion_states.h"
+// #include "state_machine.h"
+// #include "motion_states.h"
 #include "web.h"
 #include "distance.h"
 #include "motor_driver.h"
-#include "distancedemo.h"
+// #include "distancedemo.h"
+#include "battery.h"
 #include "color_sense.h"
 #include "battery.h"
 #include "lane_follow.h"
-#include "team_states.h"
+// #include "team_states.h"
+#include "solo_demo_track.h"
+#include "joint_demo_track.h"
 
 void setup() {
   Serial.begin(115200);
@@ -22,6 +25,8 @@ void setup() {
   battery_init();
   init_color_sensor();
   irSensorSetup();
+  battery_init();
+  init_color_sensor();
 
   if (LANE_TEST_MODE || COLLISION_TEST_MODE || MOTOR_TEST_MODE) {
     return; // bench tests don't need WiFi
