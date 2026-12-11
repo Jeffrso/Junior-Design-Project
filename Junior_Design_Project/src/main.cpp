@@ -6,6 +6,7 @@
 #include "motor_driver.h"
 #include "distancedemo.h"
 #include "color_sense.h"
+#include "battery.h"
 #include "lane_follow.h"
 #include "team_states.h"
 
@@ -18,6 +19,7 @@ void setup() {
   Serial.println("Serial monitor connected");
   Serial.println("\n=== boot ===");
   motorSetup();
+  battery_init();
   // colorSetup(); // color sensor LEDs off before IR baseline is taken
   irSensorSetup();
 
@@ -40,11 +42,13 @@ void setup() {
 
 void loop() {
   // Serial.println("Right before running laneTestLoop");
-  if (LANE_TEST_MODE) {
-    // Serial.println("Running laneTestLoop");
-    laneTestLoop(); // Enter = start/stop
-    return;
-  }
+  check_low_battery();
+  delay(1000);
+  // if (LANE_TEST_MODE) {
+  //   // Serial.println("Running laneTestLoop");
+  //   // laneTestLoop(); // Enter = start/stop
+  //   return;
+  // }
   // if (STATE_TEST_MODE) {
   //   updateState();
   //   collisionTestLoop(); // Runs entire state machine loop (reads sensor + runs motors)
@@ -63,7 +67,7 @@ void loop() {
   // if (!TEST_MODE) {
   //   webSocket_loop(); // check for new pings from server
   // }
-  Serial.println("collision update?");
+  // Serial.println("collision update?");
   // collisionUpdate(); // keep obstacle decision up to date (obstacleAhead())
   // if (PARTNER_MODE) {
   //   partnerUpdate();
