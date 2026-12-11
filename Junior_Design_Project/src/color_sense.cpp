@@ -1,18 +1,18 @@
 #include "color_sense.h"
 
 //use has be deprecated
-//  const float CAL[2][4][3] = {
+// const float CAL[2][4][3] = {
 //   { // LEFT
-//     {0.111480, 0.0539, 0.1401}, // red
-//     {0.0385, 0.2411, 0.5081}, // blue
-//     {0.2264, 0.4255, 0.2731}, // yellow
-//     {0.0245, 0.0501, 0.1344}  // black
+//     {0.3827, 0.0996, 0.2904}, // red
+//     {0.9717, 0.6361, 0.1441}, // blue   (verify!)
+//     {1.6400, 0.2202, 0.8048}, // yellow (verify left)
+//     {0.2939, 0.0654, 0.0654}  // black
 //   },
 //   { // RIGHT
-//     {0.1438, 0.1110, 0.2358}, // red
-//     {0.0681, 0.4057, 0.8015}, // blue
-//     {0.3910, 0.7710, 0.4812}, // yellow
-//     {0.0387, 0.0956, 0.2179}  // black
+//     {0.3353, 0.0860, 0.2422}, // red
+//     {0.7367, 0.5772, 0.1090}, // blue   (verify!)
+//     {1.2996, 0.1861, 0.6807}, // yellow
+//     {0.2345, 0.0530, 0.0459}  // black
 //   }
 // };
 
@@ -129,12 +129,12 @@ void read_color() {
         for (int c = 0; c < NUM_COLORS; c++) {
 
                 for (int s = 0; s < NUM_SENSORS; s++) {
-                        digitalWrite(LED_PINS[s][c], HIGH);
+                        // digitalWrite(LED_PINS[s][c], HIGH);
                         // delay(DEFAULT_LED_MS);
                         voltage_values[s][c] = average_color_read(COLOR_PINS[s], DEFAULT_SAMPLE) - brightness_offset[s];
                         d_v_values[s][c] = voltage_values[s][c]; 
                         delay(DEFAULT_LED_MS); // For some reason causes readings to be 0?
-                        digitalWrite(LED_PINS[s][c], LOW);
+                        // digitalWrite(LED_PINS[s][c], LOW);
                         delay(DEFAULT_LED_MS); // For some reason causes readings to be 0?
                 }
 

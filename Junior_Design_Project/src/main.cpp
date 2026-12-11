@@ -20,7 +20,7 @@ void setup() {
   Serial.println("\n=== boot ===");
   motorSetup();
   battery_init();
-  // colorSetup(); // color sensor LEDs off before IR baseline is taken
+  init_color_sensor();
   irSensorSetup();
 
   if (LANE_TEST_MODE || COLLISION_TEST_MODE || MOTOR_TEST_MODE) {
@@ -41,39 +41,9 @@ void setup() {
 }
 
 void loop() {
-  // Serial.println("Right before running laneTestLoop");
-  check_low_battery();
-  delay(1000);
-  // if (LANE_TEST_MODE) {
-  //   // Serial.println("Running laneTestLoop");
-  //   // laneTestLoop(); // Enter = start/stop
-  //   return;
-  // }
-  // if (STATE_TEST_MODE) {
-  //   updateState();
-  //   collisionTestLoop(); // Runs entire state machine loop (reads sensor + runs motors)
-  //   return;
-  // }
-  // if (COLLISION_TEST_MODE) {
-  //   collisionTestLoop(); // prints sensor data
-  //   return;
-  // }
-  // if (MOTOR_TEST_MODE) {
-  //   drive_forward(0, 200); // both motors forward
-  //   drive_forward(1, 200);
-  //   delay(500);
-  //   return;
-  // }
-  // if (!TEST_MODE) {
-  //   webSocket_loop(); // check for new pings from server
-  // }
-  // Serial.println("collision update?");
-  // collisionUpdate(); // keep obstacle decision up to date (obstacleAhead())
-  // if (PARTNER_MODE) {
-  //   partnerUpdate();
-  // } else if (MOTION_MODE) {
-  //   motionUpdate(); // Enter = next motion, websocket MOVE command = jump to that motion
-  // } else {
-  //   stateMachineUpdate(); // Enter = next state, websocket STATE command = jump to that state
-  // }
+
+debug_color_print();
+delay(1000);
+
+
 }
