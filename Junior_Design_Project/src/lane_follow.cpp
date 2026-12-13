@@ -11,7 +11,7 @@
 
 extern Colors detected_colors[NUM_SENSORS]; // colors detected by read_color()
 
-Colors LANE_COLOR = RED_t; // lane color to follow
+Colors LANE_COLOR = BLUE_t; // lane color to follow
 const int STRAIGHT_PWM = 60; // both wheels when going straight (0-255)
 const int TURN_PWM = 45; // outer wheel while turning (inner wheel stops)
 

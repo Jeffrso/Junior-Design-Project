@@ -75,7 +75,8 @@ void updateLaneStateThing() {
         setStop();
 
         break;
-        case STATE_DRIVE_WALL_TURN:  
+        case STATE_DRIVE_WALL_TURN: 
+        Serial.println("State: Drive wall turn"); 
         // drive straight into obstacle and then stop
         drive_forward(1, STRAIGHT_PWM);
         drive_forward(0, STRAIGHT_PWM);
@@ -125,7 +126,7 @@ void updateLaneStateThing() {
         // 90 degre turn but also idk how to like fix if we ended at an 
         // angle we would need a diff turn amount????
         // maybe we can turn until there is no more object
-
+            Serial.println("Go home");
         drive_forward(1, STRAIGHT_PWM);  
         drive_forward(0, STRAIGHT_PWM);
 

@@ -24,24 +24,44 @@ float brightness_offset[NUM_SENSORS] = {0};
 //debugging variable
 float d_v_values[NUM_SENSORS][NUM_COLORS] = {{0}, {0}};
 
+Colors determine_color(float rv, float gv, float bv, uint8_t sensor) {
 
-Colors determine_color(float red_voltage, float green_voltage, float blue_voltage) {
-
-        // ratios are used because there isn't a fixed value that would work for both sensors
-        // (multiplication is used instead of division to avoid divide-by-zero)
-
-        // blue is the only color with a high G/R (about 0.58 vs 0.26 or less for the rest)
-        if (green_voltage >= 0.4 * red_voltage) {
-                return BLUE_t;
-        }
-        // from here on, B/R separates the rest:
-        // black ~0.25-0.27, yellow ~0.39-0.40, red ~0.52-0.68
-        else if (blue_voltage < 0.33 * red_voltage) {
+        if (gv < 0.2) {
                 return BLACK_t;
-        } else if (blue_voltage < 0.46 * red_voltage) {
-                return YELLOW_t;
+        }
+        float r = rv / gv;
+        float b = bv / gv;
+
+        if (sensor == 0) {
+                // LEFT: blue B/G ~0.60, everything else <= 0.27
+                if (b >= 0.42) {
+                        return BLUE_t;
+                }
+                // yellow B/G ~0.10-0.16 (rises with brightness), black/red >= 0.25
+                // G > 1.8 backs this up: yellow G is 2.0-2.6, blue ~1.24, black/red ~0.5
+                else if (b < 0.20 || gv > 1.8) {
+                        return YELLOW_t;
+                }
+                else if (r >= 0.51) {
+                        return RED_t;
+                } else {
+                        return BLACK_t;
+                }
         } else {
-                return RED_t;
+                // RIGHT: blue B/G ~0.54, everything else <= 0.21
+                if (b >= 0.38) {
+                        return BLUE_t;
+                }
+                // yellow B/G ~0.10-0.145, black/red >= 0.206
+                // G > 1.5 backs this up: yellow G is 1.4-1.9, blue ~0.88, black/red ~0.46
+                else if (b < 0.18 || gv > 1.5) {
+                        return YELLOW_t;
+                }
+                else if (r >= 0.39) {
+                        return RED_t;
+                } else {
+                        return BLACK_t;
+                }
         }
 }
 
@@ -50,13 +70,13 @@ void init_color_sensor() {
         for (int s = 0; s < NUM_SENSORS; s++) {
                 for (int c = 0; c < NUM_COLORS; c++) {
                         pinMode(LED_PINS[s][c], OUTPUT);
-                        digitalWrite(LED_PINS[s][c], LOW);
+                                digitalWrite(LED_PINS[s][c], LOW);
+                        }
                 }
-        }
-        //init sensors to input
-        for (int s = 0; s < NUM_SENSORS; s++) {
-                pinMode(COLOR_PINS[s], INPUT);
-        }
+                //init sensors to input
+                for (int s = 0; s < NUM_SENSORS; s++) {
+                        pinMode(COLOR_PINS[s], INPUT);
+                }
 
         // set the values of the ambient light for each sensor
         calibrate_color_sensor(COLOR_PINS[0], 0);
@@ -89,7 +109,7 @@ float average_color_read(uint8_t pin, uint8_t sample_size) {
         //   ((float)raw_value / ((1 << R_BITS) - 1)) * (float)MAX_VOLTS;
         //   Serial.printf("Pin %d, Sensor reads: %d\n", pin,raw_value);
           average_read += sensor_val;
-          delayMicroseconds(100);
+          delay(1);
       }
 
       average_read = average_read / sample_size;
@@ -121,7 +141,7 @@ Colors find_color_helper(float *read_values, uint8_t sensor) {
         // else if (dd == min_distance) seen_color = BLACK_t;
 
         // if (seen_color == BLACK_t || seen_color == RED_t) {
-        return determine_color(read_values[0], read_values[1], read_values[2]);
+        return determine_color(read_values[0], read_values[1], read_values[2], sensor);
         // }
 
 }
@@ -139,7 +159,7 @@ void read_color() {
                         // delay(DEFAULT_LED_MS);
                         voltage_values[s][c] = average_color_read(COLOR_PINS[s], DEFAULT_SAMPLE) - brightness_offset[s];
                         d_v_values[s][c] = voltage_values[s][c]; 
-                        delay(DEFAULT_LED_MS); // For some reason causes readings to be 0?
+                        // delay(DEFAULT_LED_MS); // For some reason causes readings to be 0?
                         digitalWrite(LED_PINS[s][c], LOW);
                         delay(DEFAULT_LED_MS); // For some reason causes readings to be 0?
                 }

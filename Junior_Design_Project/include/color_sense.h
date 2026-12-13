@@ -2,7 +2,7 @@
 #define R_BITS 12
 #define MAX_VOLTS 3.3
 #define min(a,b) (((a) < (b)) ? (a) : (b))
-#define DEFAULT_LED_MS 10
+#define DEFAULT_LED_MS 25
 #define DEFAULT_SAMPLE 25
 #define NUM_SENSORS 2
 #define NUM_COLORS 3
@@ -11,8 +11,8 @@
 // PCB pins. Order: Left, Middle, Right (sensor 1, 2, 3 on PCB)
 const uint8_t COLOR_PINS[2] = {7, 9}; // COLOR_SENSE_1, _2, _3 (ADC1 pins: still work with WiFi on)
 const uint8_t LED_PINS[2][3] = { // each sensor's own RGB LED: {red, green, blue}
-    {14, 15, 16},// LED1 (RGB1)
-    {1, 2, 38} // LED3 (RGB3)
+    {16, 14, 15},// LED1 (RGB1)
+    {38, 1, 2} // LED3 (RGB3)
 
 
 };
