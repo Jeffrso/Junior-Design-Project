@@ -49,7 +49,26 @@ void loop() {
 
 // debug_color_print();
 // delay(500);
+// int counter = 0;
+// drive_forward(0, 60);
+// drive_forward(1,60);
+// while (counter <= 3) {
+//   debug_color_print();
+//   delay(500);
+//   counter++;
+// }
 
-  laneFollowUpdate();
-  // updateLaneStateThing();
+// counter = 0; 
+// drive_reverse(0, 60);
+// drive_reverse(1,60);
+// while (counter <=3) {
+//   debug_color_print();
+//   delay(500);
+//   counter++;
+// }
+
+    // laneFollowUpdate();
+  updateLaneStateThing();
+  // delay(1000);
+  // delay(10000);
 }

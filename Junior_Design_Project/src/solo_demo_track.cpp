@@ -18,7 +18,7 @@ typedef enum {
 
 
 RobotState currentState = STATE_INITIALIZE;
-const int STRAIGHT_PWM = 60;
+const int STRAIGHT_PWM = 50;
 unsigned long stateStartMs = 0; // when we entered current stateobotState currentStat
 Colors targetColor = RED_t;
 
@@ -46,24 +46,31 @@ static void setFoward() {
 }
 
 static void turn180deg() {
-    drive_forward(0, 0); // both motors forward
-    drive_forward(1, 60);
-    delay(3800);
+    drive_reverse(0,50);
+    drive_forward(1,50);
+    delay(2300);
+    drive_forward(0,0);
+    drive_forward(1,0);
 }
 
 static void turntiny() {
-    drive_forward(0, 0); // both motors forward
-    drive_forward(1, 50);
-    delay(500);
+   drive_reverse(1,50);
+  drive_forward(0,50);
+  delay(1300);
+  drive_forward(0,0);
+  drive_forward(1,0);
 }
 
 static void turn90deg() {
     drive_forward(0, 60); // both motors forward
     drive_forward(1, 0);
     delay(1900);
+    drive_forward(0, 60); // both motors forward
+    drive_forward(1, 0);
 }
 
 void updateLaneStateThing() {
+    // debug_color_print();
     switch (currentState) {
         case STATE_INITIALIZE:   
         delay(3000);
@@ -73,13 +80,13 @@ void updateLaneStateThing() {
         break;
         case STATE_IDLE:    
         setStop();
-
+        
         break;
         case STATE_DRIVE_WALL_TURN: 
         Serial.println("State: Drive wall turn"); 
         // drive straight into obstacle and then stop
-        drive_forward(1, STRAIGHT_PWM);
-        drive_forward(0, STRAIGHT_PWM);
+        drive_forward(1, 60);
+        drive_forward(0, 60);
 
         if (collisionUpdate()) {
             setStop();
@@ -98,8 +105,12 @@ void updateLaneStateThing() {
         if (findLaneUpdate()) {
             // maybe we should turn a little here too just to start off straight on lane
                    // runs once
+            setLaneColor(BLACK_t);
+            while (!findLaneUpdate());
+            setLaneColor(targetColor);
             turntiny();
             currentState = STATE_LANE_FOLLOW;
+          
         }
         break;
         

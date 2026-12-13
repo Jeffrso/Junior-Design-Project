@@ -11,7 +11,7 @@
 
 extern Colors detected_colors[NUM_SENSORS]; // colors detected by read_color()
 
-Colors LANE_COLOR = BLUE_t; // lane color to follow
+Colors LANE_COLOR = RED_t; // lane color to follow
 const int STRAIGHT_PWM = 60; // both wheels when going straight (0-255)
 const int TURN_PWM = 45; // outer wheel while turning (inner wheel stops)
 
@@ -72,7 +72,7 @@ bool laneFollowUpdate() {
 // For finding the lane:
 
 void findLaneStart() {
-    init_color_sensor();
+    // init_color_sensor();
     findHits = 0;
     running = false;           // make sure lane follow isn't also on
     Serial.printf("searching for the %s lane\n", colorName(LANE_COLOR));
@@ -80,10 +80,10 @@ void findLaneStart() {
 
 // true once the lane is found.
 bool findLaneUpdate() {
-    if (collisionUpdate()) {   
-        drive(0, 0);  // maybe modify so it like goes backwards and can get unstick
-        return false;
-    }
+    // if (collisionUpdate()) {   
+    //     drive(0, 0);  // maybe modify so it like goes backwards and can get unstick
+    //     return false;
+    // }
 
     read_color();
     bool seen = (detected_colors[0] == LANE_COLOR) ||
