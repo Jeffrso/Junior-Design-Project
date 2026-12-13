@@ -216,24 +216,48 @@ static void setForward() {
 }
 
 static void turn180deg() {
-    drive_forward(0, 0);
-    drive_forward(1, 60);
+    drive_forward(0, 60);
+    drive_forward(1, 0);
     waitMs(3800);
     setStop();
 }
 
-static void turntiny() { // small right turn onto a lane
+static void turnLeftTiny() { // small right turn onto a lane
     drive_forward(0, 0);
     drive_forward(1, 50);
     waitMs(500);
     setStop();
 }
 
-static void turn90deg() { // right 90
+static void turnRightTiny() {
+    drive_forward(0, 50);
+    drive_forward(1, 0);
+    waitMs(500);
+    setStop();
+}
+
+static void turnLeft90() {
     drive_forward(0, 0);
     drive_forward(1, 60);
     waitMs(1900);
     setStop();
+}
+
+static void turnRight90() {
+    drive_forward(0, 60);
+    drive_forward(1, 0);
+    waitMs(1900);
+    setStop();
+}
+
+static void turn90() {
+    if (BOT1) turnLeft90();
+    else turnRight90();
+}
+
+static void turnOntoLane() {
+    if (BOT1) turnLeftTiny();
+    else turnRightTiny();
 }
 
 // Set up lane finding / following for a color (same as solo demo's startFinding)
@@ -317,7 +341,7 @@ void jointDemoUpdate() {
             setForward();
             if (findLaneUpdate()) { // stops on lane
                 Serial.println("lane found: tiny right turn onto it");
-                turntiny();
+                turnOntoLane();
                 wsSend(SEND_LANE_FOUND); // Bot 1: Bot 2 may start. Bot 2: Bot 1 may take yellow
                 laneFollowStart();
                 goTo(STATE_FOLLOW_FIRST_LANE, BOT1 ? "on blue: following it to the wall"
@@ -331,7 +355,7 @@ void jointDemoUpdate() {
             if (collisionUpdate()) {
                 laneFollowStop();
                 Serial.println("wall at end of lane: turning right 90");
-                turn90deg();
+                turn90();
                 startFinding(YELLOW_t);
                 goTo(STATE_FIND_YELLOW, "straight until YELLOW lane");
             } else {
@@ -358,7 +382,7 @@ void jointDemoUpdate() {
                     flashSignal(2, "Bot 1 ack: red lane found");
                 }
                 Serial.println("our turn: tiny right turn onto yellow");
-                turntiny();
+                turnOntoLane();
                 laneFollowStart();
                 goTo(STATE_FOLLOW_YELLOW, "following yellow to the wall");
             }
@@ -370,7 +394,7 @@ void jointDemoUpdate() {
             if (collisionUpdate()) {
                 laneFollowStop();
                 Serial.println("wall at end of yellow: turning right 90");
-                turn90deg();
+                turn90();
                 goTo(STATE_DRIVE_HOME, "straight until the wall");
             } else {
                 laneFollowUpdate();
