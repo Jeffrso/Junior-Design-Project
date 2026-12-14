@@ -25,7 +25,15 @@ RobotState currentState = STATE_INITIALIZE;
 const int STRAIGHT_PWM = 50;
 unsigned long stateStartMs = 0; // when we entered current stateobotState currentStat
 Colors targetColor = RED_t;
+bool bot1 = true;
 
+void startSelect() {
+    if(bot1) {
+        targetColor = RED_t;
+    } else {
+        targetColor = BLUE_t;
+    }
+}
 
 void startFinding(Colors color) {
     targetColor = color;
@@ -91,6 +99,7 @@ void updateLaneStateThing() {
     // debug_color_print();
     switch (currentState) {
         case STATE_INITIALIZE:   
+        startSelect();
         delay(3000);
         // whatever we need for setup stuff should happen here
         currentState = STATE_DRIVE_WALL_TURN;
@@ -109,10 +118,14 @@ void updateLaneStateThing() {
             if (collisionUpdate()) {
                 setStop();
                 delay(50);
-                turn180deg(RIGHT);
-                // start w red lane
-                startFinding(RED_t);
-
+                // new funcs
+                if (bot1) {
+                    turn180deg(RIGHT);
+                } else {
+                    turn180deg(LEFT);
+                }
+                // this is new for target color
+                startFinding(targetColor);
 
             }
         
@@ -127,7 +140,11 @@ void updateLaneStateThing() {
                 setLaneColor(BLACK_t);
                 while (!findLaneUpdate());
                 setLaneColor(targetColor);
-                turntiny(LEFT);
+                if(bot1) {
+                    turntiny(LEFT);
+                } else {
+                    turntiny(RIGHT);
+                }
                 currentState = STATE_LANE_FOLLOW;
             
             }
@@ -141,10 +158,18 @@ void updateLaneStateThing() {
                 laneFollowStop();
                     // idk turn here or wiggle smthn?????????
                     if (targetColor != YELLOW_t) {
-                        turn90deg(LEFT);
+                        if(bot1) {
+                            turn90deg(LEFT);
+                        } else {
+                            turn90deg(RIGHT);
+                        }
                         startFinding(YELLOW_t);
                     } else {
-                        turn90deg(LEFT);
+                        if(bot1) {
+                            turn90deg(LEFT);
+                        } else {
+                            turn90deg(RIGHT);
+                        }
                         currentState = STATE_RETURN_HOME;
                     }
                 } else {
@@ -157,6 +182,9 @@ void updateLaneStateThing() {
         // 90 degre turn but also idk how to like fix if we ended at an 
         // angle we would need a diff turn amount????
         // maybe we can turn until there is no more object
+
+
+        
             Serial.println("Go home");
             setFoward(STRAIGHT_PWM);
             if (collisionUpdate()) {
