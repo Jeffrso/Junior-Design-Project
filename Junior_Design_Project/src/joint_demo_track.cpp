@@ -12,17 +12,17 @@
 extern void setLaneColor(Colors c); // lane_follow.cpp
 
 typedef enum {
-    STATE_INITIALIZE, // connect + log in to server
-    STATE_WAIT_START, // Bot 2: wait for "blue lane found"
-    STATE_DRIVE_TO_WALL, // straight until wall, then turn 180
-    STATE_FIND_FIRST_LANE, // straight back until our lane (Bot 2 red, Bot 1 blue), tiny right turn onto it, post
-    STATE_FOLLOW_FIRST_LANE, // follow red/blue to wall, turn right 90
-    STATE_FIND_YELLOW, // straight until yellow lane
-    STATE_WAIT_YELLOW, // at yellow, wait our turn, then tiny right turn onto it
-    STATE_FOLLOW_YELLOW, // follow yellow to wall, turn right 90
-    STATE_DRIVE_HOME, // straight until wall -> stop, flash, post "returned"
-    STATE_WAIT_BOT2_HOME, // Bot 1: wait for Bot 2 "returned"
-    STATE_DONE
+    STATE_INITIALIZE, // solo: STATE_INITIALIZE (+ connect to server)
+    STATE_WAIT_START, // (joint only) Bot 2 wait for blue lane found
+    STATE_DRIVE_TO_WALL, // solo: STATE_DRIVE_WALL_TURN
+    STATE_FIND_FIRST_LANE, // solo: STATE_FIND_LANE (red/blue)
+    STATE_FOLLOW_FIRST_LANE, // solo: STATE_LANE_FOLLOW (red/blue)
+    STATE_FIND_YELLOW, // solo: STATE_FIND_LANE (yellow), stops when yellow is first seen
+    STATE_WAIT_YELLOW, // (joint only) wait our turn, then rest of solo's FIND_LANE
+    STATE_FOLLOW_YELLOW, // solo: STATE_LANE_FOLLOW (yellow)
+    STATE_DRIVE_HOME, // solo: STATE_RETURN_HOME (+ flash, post home message)
+    STATE_WAIT_BOT2_HOME, // (joint only) Bot 1 waits for Bot 2 home
+    STATE_DONE // solo: STATE_IDLE
 } JointState;
 
 static const char* STATE_NAMES[] = {
@@ -38,7 +38,7 @@ static void goTo(JointState s, const char* why) {
     currentState = s;
     Serial.printf("[STEP %s] %s\n", STATE_NAMES[s], why);
 }
-static const int STRAIGHT_PWM = 60;
+static const int STRAIGHT_PWM = 50;
 static Colors targetColor = RED_t;
 static const bool BOT1 = (BOT_NUMBER == 1);
 
@@ -215,37 +215,37 @@ static void setForward() {
     drive_forward(1, STRAIGHT_PWM);
 }
 
-static void turn180deg() {
+static void turn180deg() { // solo turn180deg: spin in place
+    drive_reverse(0, 50);
+    drive_forward(1, 50);
+    waitMs(2300);
+    setStop();
+}
+
+static void turnRightTiny() { // solo turntiny: spin right
+    drive_reverse(1, 50);
+    drive_forward(0, 50);
+    waitMs(1300);
+    setStop();
+}
+
+static void turnLeftTiny() { // mirror of turnRightTiny
+    drive_reverse(0, 50);
+    drive_forward(1, 50);
+    waitMs(1300);
+    setStop();
+}
+
+static void turnRight90() { // solo turn90deg
     drive_forward(0, 60);
     drive_forward(1, 0);
-    waitMs(3800);
-    setStop();
-}
-
-static void turnLeftTiny() { // small right turn onto a lane
-    drive_forward(0, 0);
-    drive_forward(1, 50);
-    waitMs(500);
-    setStop();
-}
-
-static void turnRightTiny() {
-    drive_forward(0, 50);
-    drive_forward(1, 0);
-    waitMs(500);
-    setStop();
-}
-
-static void turnLeft90() {
-    drive_forward(0, 0);
-    drive_forward(1, 60);
     waitMs(1900);
     setStop();
 }
 
-static void turnRight90() {
-    drive_forward(0, 60);
-    drive_forward(1, 0);
+static void turnLeft90() { // mirror of turnRight90
+    drive_forward(0, 0);
+    drive_forward(1, 60);
     waitMs(1900);
     setStop();
 }
@@ -322,7 +322,8 @@ void jointDemoUpdate() {
         case STATE_DRIVE_TO_WALL:
             // straight across the board until wall, then turn around (same as solo demo)
             ledDriving();
-            setForward();
+            drive_forward(1, 60);
+            drive_forward(0, 60);
             if (collisionUpdate()) {
                 setStop();
                 waitMs(50);
@@ -340,7 +341,10 @@ void jointDemoUpdate() {
             ledDriving();
             setForward();
             if (findLaneUpdate()) { // stops on lane
-                Serial.println("lane found: tiny right turn onto it");
+                setLaneColor(BLACK_t);
+                while (!findLaneUpdate());
+                setLaneColor(targetColor);
+                Serial.println("lane found: tiny turn onto it");
                 turnOntoLane();
                 wsSend(SEND_LANE_FOUND); // Bot 1: Bot 2 may start. Bot 2: Bot 1 may take yellow
                 laneFollowStart();
@@ -381,7 +385,10 @@ void jointDemoUpdate() {
                 if (BOT1) {
                     flashSignal(2, "Bot 1 ack: red lane found");
                 }
-                Serial.println("our turn: tiny right turn onto yellow");
+                setLaneColor(BLACK_t);
+                while (!findLaneUpdate());
+                setLaneColor(targetColor);
+                Serial.println("our turn: turn onto yellow");
                 turnOntoLane();
                 laneFollowStart();
                 goTo(STATE_FOLLOW_YELLOW, "following yellow to the wall");
@@ -435,3 +442,4 @@ void jointDemoUpdate() {
         default:
             break;
     }
+}
