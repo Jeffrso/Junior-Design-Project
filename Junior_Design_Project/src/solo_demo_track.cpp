@@ -40,33 +40,30 @@ static void setStop() {
     drive_forward(1, 0);
 }
 
-static void setFoward() {
-    drive_forward(0, STRAIGHT_PWM);
-    drive_forward(1, STRAIGHT_PWM);
+static void setFoward(int pwm) {
+    drive_forward(0, pwm);
+    drive_forward(1, pwm);
 }
 
 static void turn180deg() {
     drive_reverse(0,50);
     drive_forward(1,50);
     delay(2300);
-    drive_forward(0,0);
-    drive_forward(1,0);
+    setStop();
 }
 
 static void turntiny() {
-   drive_reverse(1,50);
-  drive_forward(0,50);
-  delay(1300);
-  drive_forward(0,0);
-  drive_forward(1,0);
+    drive_reverse(1,50);
+    drive_forward(0,50);
+    delay(1300);
+    setStop();
 }
 
 static void turn90deg() {
     drive_forward(0, 60); // both motors forward
     drive_forward(1, 0);
     delay(1900);
-    drive_forward(0, 60); // both motors forward
-    drive_forward(1, 0);
+    setStop();
 }
 
 void updateLaneStateThing() {
@@ -82,68 +79,68 @@ void updateLaneStateThing() {
         setStop();
         
         break;
+
         case STATE_DRIVE_WALL_TURN: 
-        Serial.println("State: Drive wall turn"); 
-        // drive straight into obstacle and then stop
-        drive_forward(1, 60);
-        drive_forward(0, 60);
+            Serial.println("State: Drive wall turn"); 
+            // drive straight into obstacle and then stop
+            setFoward(60);  
 
-        if (collisionUpdate()) {
-            setStop();
-            delay(50);
-            turn180deg();
-            // start w red lane
-            startFinding(RED_t);
+            if (collisionUpdate()) {
+                setStop();
+                delay(50);
+                turn180deg();
+                // start w red lane
+                startFinding(RED_t);
 
 
-        }
+            }
         
         break;
+
         case STATE_FIND_LANE: 
        
-        setFoward(); 
-        if (findLaneUpdate()) {
-            // maybe we should turn a little here too just to start off straight on lane
-                   // runs once
-            setLaneColor(BLACK_t);
-            while (!findLaneUpdate());
-            setLaneColor(targetColor);
-            turntiny();
-            currentState = STATE_LANE_FOLLOW;
-          
-        }
+            setFoward(STRAIGHT_PWM); 
+            if (findLaneUpdate()) {
+                // maybe we should turn a little here too just to start off straight on lane
+                    // runs once
+                setLaneColor(BLACK_t);
+                while (!findLaneUpdate());
+                setLaneColor(targetColor);
+                turntiny();
+                currentState = STATE_LANE_FOLLOW;
+            
+            }
         break;
         
         case STATE_LANE_FOLLOW: 
-        
-        laneFollowStart();
+            
+            laneFollowStart();
 
-        if (collisionUpdate()) {
-            laneFollowStop();
-                // idk turn here or wiggle smthn?????????
-                if (targetColor != YELLOW_t) {
-                    turn90deg();
-                    startFinding(YELLOW_t);
+            if (collisionUpdate()) {
+                laneFollowStop();
+                    // idk turn here or wiggle smthn?????????
+                    if (targetColor != YELLOW_t) {
+                        turn90deg();
+                        startFinding(YELLOW_t);
+                    } else {
+                        turn90deg();
+                        currentState = STATE_RETURN_HOME;
+                    }
                 } else {
-                    turn90deg();
-                    currentState = STATE_RETURN_HOME;
+                    laneFollowUpdate();
                 }
-            } else {
-                laneFollowUpdate();
-            }
 
         break;
+
         case STATE_RETURN_HOME:   
         // 90 degre turn but also idk how to like fix if we ended at an 
         // angle we would need a diff turn amount????
         // maybe we can turn until there is no more object
             Serial.println("Go home");
-        drive_forward(1, STRAIGHT_PWM);  
-        drive_forward(0, STRAIGHT_PWM);
-
-        if (collisionUpdate()) {
-            currentState = STATE_IDLE;
-        }
+            setFoward(STRAIGHT_PWM);
+            if (collisionUpdate()) {
+                currentState = STATE_IDLE;
+            }
         
         break;
         default:                    
