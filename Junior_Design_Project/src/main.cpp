@@ -13,6 +13,7 @@
 
 void setup() {
   Serial.begin(115200);
+  
   unsigned long serialWaitStart = millis();
   while (!Serial && millis() - serialWaitStart < 3000) {
     delay(10); // wait up to 3 s for serial monitor so startup prints aren't lost

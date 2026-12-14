@@ -16,6 +16,10 @@ typedef enum {
     STATE_RETURN_HOME      // 6
 } RobotState;
 
+typedef enum {
+    LEFT,
+    RIGHT
+} Directions;
 
 RobotState currentState = STATE_INITIALIZE;
 const int STRAIGHT_PWM = 50;
@@ -45,23 +49,40 @@ static void setFoward(int pwm) {
     drive_forward(1, pwm);
 }
 
-static void turn180deg() {
-    drive_reverse(0,50);
-    drive_forward(1,50);
+static void turn180deg(Directions dir) {
+    if (dir == LEFT) {
+        drive_reverse(1,50);
+        drive_forward(0,50);
+    } else {
+        drive_reverse(0,50);
+        drive_forward(1,50);
+    }
+
     delay(2300);
     setStop();
 }
 
-static void turntiny() {
-    drive_reverse(1,50);
-    drive_forward(0,50);
+static void turntiny(Directions dir) {
+    if (dir == LEFT) {
+        drive_reverse(1,50);
+        drive_forward(0,50);
+    } else {
+        drive_reverse(0,50);
+        drive_forward(1,50);
+    }
     delay(1300);
     setStop();
 }
 
-static void turn90deg() {
-    drive_forward(0, 60); // both motors forward
-    drive_forward(1, 0);
+static void turn90deg(Directions dir) {
+    if (dir == LEFT) {
+        drive_forward(0, 60); // both motors forward
+        drive_forward(1, 0);
+    } else {
+        drive_forward(1, 60); // both motors forward
+        drive_forward(0, 0);
+    }
+
     delay(1900);
     setStop();
 }
@@ -88,7 +109,7 @@ void updateLaneStateThing() {
             if (collisionUpdate()) {
                 setStop();
                 delay(50);
-                turn180deg();
+                turn180deg(RIGHT);
                 // start w red lane
                 startFinding(RED_t);
 
@@ -106,7 +127,7 @@ void updateLaneStateThing() {
                 setLaneColor(BLACK_t);
                 while (!findLaneUpdate());
                 setLaneColor(targetColor);
-                turntiny();
+                turntiny(LEFT);
                 currentState = STATE_LANE_FOLLOW;
             
             }
@@ -120,10 +141,10 @@ void updateLaneStateThing() {
                 laneFollowStop();
                     // idk turn here or wiggle smthn?????????
                     if (targetColor != YELLOW_t) {
-                        turn90deg();
+                        turn90deg(LEFT);
                         startFinding(YELLOW_t);
                     } else {
-                        turn90deg();
+                        turn90deg(LEFT);
                         currentState = STATE_RETURN_HOME;
                     }
                 } else {
