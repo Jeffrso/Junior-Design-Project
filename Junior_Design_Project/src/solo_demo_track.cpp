@@ -20,7 +20,12 @@ typedef enum {
 RobotState currentState = STATE_INITIALIZE;
 unsigned long stateStartMs = 0; // when we entered current stateobotState currentStat
 Colors targetColor = RED_t;
-bool bot1 = false;
+bool bot1 = true;
+
+
+// void determine_bot() {
+//     pinMode(PLACEHOLDER, INPUT)
+// }
 
 void startSelect() {
     if(bot1) {
@@ -52,7 +57,7 @@ void updateLaneStateThing() {
     switch (currentState) {
         case STATE_INITIALIZE:   
         startSelect();
-        delay(3000);
+        delay(1000);
         currentState = STATE_DRIVE_WALL_TURN;
 
         break;

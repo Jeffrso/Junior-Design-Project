@@ -26,6 +26,7 @@ void setup() {
 
   //initializations for components
   init_robot();
+  check_low_battery();
 }
 
 void loop() {
@@ -38,6 +39,7 @@ void loop() {
 
   //code for solo demo tracking
   updateLaneStateThing();
+
 
   // drive(DRIVE_PWM, DRIVE_PWM);
 

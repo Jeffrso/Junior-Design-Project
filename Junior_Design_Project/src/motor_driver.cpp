@@ -100,7 +100,8 @@ void turn_until_no_wall(Directions dir){
         }
         collisionUpdate();
     }
-    turn_for_time(RIGHT, 700, DEFAULT_TURN_PWM);
+
+    turn_for_time(dir, 600, DEFAULT_TURN_PWM);
     // drive_stop();
 }
 

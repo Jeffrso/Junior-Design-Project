@@ -47,4 +47,8 @@ void check_low_battery() {
                 digitalWrite(LOW_BATTERY_PIN, LOW);
                 digitalWrite(GOOD_BATTERY_PIN, HIGH);
         }
+
+        delay(1000);
+        digitalWrite(LOW_BATTERY_PIN, LOW);
+        digitalWrite(GOOD_BATTERY_PIN, LOW);
 }
