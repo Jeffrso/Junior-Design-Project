@@ -1,4 +1,5 @@
 #include "motor_driver.h"
+// #include "distance.h"
 
 // true = motor bench test (no WiFi / no state machine, both motors forward at 200)
 const bool MOTOR_TEST_MODE = false;
@@ -91,6 +92,19 @@ void turn_for_time(Directions dir, uint32_t time, int pwm) {
 
     delay(time);
     drive_stop();
+}
+
+void turn_until_no_wall(){
+    // bool turned = false;
+    collisionUpdate();
+    while(obstacleAhead()){
+        drive_forward(1, DRIVE_PWM);
+        drive_reverse(0, DRIVE_PWM);
+      
+        collisionTestLoop();
+        // turned = true;
+    }
+    turn_for_time(RIGHT, 700, DEFAULT_TURN_PWM);
 }
 
 
