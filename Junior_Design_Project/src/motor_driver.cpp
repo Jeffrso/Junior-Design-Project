@@ -1,18 +1,12 @@
 #include "motor_driver.h"
-// #include "distance.h"
+#include "distance.h"
 
-// true = motor bench test (no WiFi / no state machine, both motors forward at 200)
 const bool MOTOR_TEST_MODE = false;
 
-// Calibration Related Things
-const uint8_t LEFT_MOTOR = 0; // SWAP IF TURNS GO WRONG WAY
+const uint8_t LEFT_MOTOR = 0;
 const uint8_t RIGHT_MOTOR = 1;
 
-// Motor mismatch: lower faster motor's trim until bot drives straight (keep both <= 1.0)
-const float LEFT_TRIM = 1.00;
-const float RIGHT_TRIM = 1.00;
-
-const int DRIVE_PWM = 60; // forward/backward speed (0-255)
+const int DRIVE_PWM = 60;
 const int DEFAULT_TURN_PWM = 45;
 
 // PWM is set up ONCE in motorSetup(). After that, ledcWrite() only changes duty cycle.
@@ -71,8 +65,8 @@ static void setMotor(uint8_t motor, int pwm) {
 }
 
 void drive(int left, int right) {
-    setMotor(LEFT_MOTOR, (int)(left * LEFT_TRIM));
-    setMotor(RIGHT_MOTOR, (int)(right * RIGHT_TRIM));
+    setMotor(LEFT_MOTOR, (int)(left));
+    setMotor(RIGHT_MOTOR, (int)(right));
 }
 
 void drive_stop() {
@@ -94,24 +88,25 @@ void turn_for_time(Directions dir, uint32_t time, int pwm) {
     drive_stop();
 }
 
-void turn_until_no_wall(){
-    // bool turned = false;
-    collisionUpdate();
+void turn_until_no_wall(Directions dir){
+    // collisionUpdate();
     while(obstacleAhead()){
-        drive_forward(1, DRIVE_PWM);
-        drive_reverse(0, DRIVE_PWM);
-      
-        collisionTestLoop();
-        // turned = true;
+        if(dir == LEFT){
+            drive_forward(1, DRIVE_PWM);
+            drive_reverse(0, DRIVE_PWM);
+        } else {
+            drive_forward(0, DRIVE_PWM);
+            drive_reverse(1, DRIVE_PWM);
+        }
     }
+    drive_stop();
     turn_for_time(RIGHT, 700, DEFAULT_TURN_PWM);
+    drive_stop();
 }
-
 
 void turn180deg(Directions dir) {
     turn_for_time(dir, 2400, DEFAULT_TURN_PWM);
 }
-
 
 void turn90deg(Directions dir) {
     turn_for_time(dir, 1300, DEFAULT_TURN_PWM);

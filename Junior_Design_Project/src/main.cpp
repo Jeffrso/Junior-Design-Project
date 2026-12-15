@@ -46,13 +46,14 @@ void loop() {
 
 
 
-  // drive_forward(RIGHT, DRIVE_PWM);
-  // drive_forward(LEFT, DRIVE_PWM);
-  // if (collisionUpdate()){
-  //   turn_until_no_wall();
-  // }
-  // drive_stop();
-  // delay(10000);
+  drive_forward(RIGHT, DRIVE_PWM);
+  drive_forward(LEFT, DRIVE_PWM);
+  drive_stop();
+  if (collisionUpdate()){
+    turn_until_no_wall();
+  }
+  drive_stop();
+  delay(10000);
   
 
 
