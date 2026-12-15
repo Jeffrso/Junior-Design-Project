@@ -18,11 +18,15 @@ const uint8_t RIGHT_MOTOR = 1;
 const float LEFT_TRIM = 1.00;
 const float RIGHT_TRIM = 1.00;
 
-const int DRIVE_PWM = 180; // forward/backward speed (0-255)
-const int PIVOT_PWM = 150; // pivot speed (0-255)
-const int TURN_OUTER_PWM = 255; // faster (outside) wheel in a turn: full speed
-const int TURN_INNER_PWM = 100; // slower (inside) wheel: LOWER = tighter turn, higher = wider
-const float TURN_RADIUS_CM = 30.0; // turn radius
+const int DRIVE_PWM = 60; // forward/backward speed (0-255)
+const int DEFAULT_TURN_PWM = 45;
+
+//used for turning
+typedef enum {
+    LEFT,
+    RIGHT
+} Directions;
+
 
 void motorSetup(); // call once in setup(): makes 4 motor pins outputs, motors stopped
 
@@ -33,3 +37,7 @@ void drive(int left, int right);
 // if motor is 1, then second motor runs
 void drive_forward(uint8_t motor, int pwm);
 void drive_reverse(uint8_t motor, int pwm);
+void drive_stop();
+void turn_for_time(Directions dir, uint32_t time, int pwm);
+void turn90deg(Directions dir);
+void turn180deg(Directions dir);

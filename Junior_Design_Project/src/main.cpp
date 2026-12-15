@@ -23,11 +23,9 @@ void setup() {
 
   //initializations for components
   motorSetup();
-  battery_init();
   init_color_sensor();
   irSensorSetup();
   battery_init();
-  init_color_sensor();
 }
 
 void loop() {
@@ -44,5 +42,9 @@ void loop() {
 
   //team demo code
   // jointDemoUpdate();
-
+  // turntiny(LEFT);
+  // check_low_battery();
+  // delay(2000);
+  // turntiny(RIGHT);
+  // delay(2000);
 }

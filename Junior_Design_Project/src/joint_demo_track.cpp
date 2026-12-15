@@ -222,28 +222,28 @@ static void turn180deg() { // solo turn180deg: spin in place
     setStop();
 }
 
-static void turnRightTiny() { // solo turntiny: spin right
+static void turnLeftTiny() { // solo turntiny: spin right
     drive_reverse(1, 50);
     drive_forward(0, 50);
     waitMs(1300);
     setStop();
 }
 
-static void turnLeftTiny() { // mirror of turnRightTiny
+static void turnRightTiny() { // mirror of turnRightTiny
     drive_reverse(0, 50);
     drive_forward(1, 50);
     waitMs(1300);
     setStop();
 }
 
-static void turnRight90() { // solo turn90deg
+static void turnLeft90() { // solo turn90deg
     drive_forward(0, 60);
     drive_forward(1, 0);
     waitMs(1900);
     setStop();
 }
 
-static void turnLeft90() { // mirror of turnRight90
+static void turnRight90() { // mirror of turnRight90
     drive_forward(0, 0);
     drive_forward(1, 60);
     waitMs(1900);

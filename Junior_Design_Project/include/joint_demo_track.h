@@ -26,4 +26,10 @@ const uint16_t CLASS_SERVER_PORT = 80;
 #define B1_SEND_HOME "DJKP5" // we post (home)
 #define B1_WAIT_BOT2_HOME "BITBANGER:bot2 returned" // they post (home) -> we flash (ack), done
 
+// #define B1_SEND_BLUE_FOUND "BITBANGER:blue lane found" // we post (on blue) -> they start
+// #define B1_WAIT_RED_FOUND "DJKP5" // they post (on red) -> we flash (ack), take yellow
+// #define B1_SEND_HOME "BITBANGER:bot returned" // we post (home)
+// #define B1_WAIT_BOT2_HOME "DJKP8" // they post (home) -> we flash (ack), done
+
+
 void jointDemoUpdate(); // call every pass through loop()

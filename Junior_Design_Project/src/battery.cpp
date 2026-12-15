@@ -40,7 +40,7 @@ void check_low_battery() {
         float curr_voltage = get_battery_volt();
         Serial.print("curr voltage: ");
         Serial.println(curr_voltage);
-        if (curr_voltage < 7.5) {
+        if (curr_voltage < 7.7) {
                 digitalWrite(LOW_BATTERY_PIN, HIGH);
                 digitalWrite(GOOD_BATTERY_PIN, LOW);
         } else {

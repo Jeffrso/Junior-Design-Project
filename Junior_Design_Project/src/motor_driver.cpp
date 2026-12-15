@@ -59,3 +59,32 @@ void drive(int left, int right) {
     setMotor(LEFT_MOTOR, (int)(left * LEFT_TRIM));
     setMotor(RIGHT_MOTOR, (int)(right * RIGHT_TRIM));
 }
+
+void drive_stop() {
+    drive(0,0);
+}
+
+
+void turn_for_time(Directions dir, uint32_t time, int pwm) {
+
+    if (dir == LEFT) {
+        drive_reverse(1, pwm);
+        drive_forward(LEFT_MOTOR, pwm);
+    } else {
+        drive_reverse(LEFT_MOTOR, pwm);
+        drive_forward(1, pwm);
+    }
+
+    delay(time);
+    drive_stop();
+}
+
+
+void turn180deg(Directions dir) {
+    turn_for_time(dir, 2400, DEFAULT_TURN_PWM);
+}
+
+
+void turn90deg(Directions dir) {
+    turn_for_time(dir, 1300, DEFAULT_TURN_PWM);
+}

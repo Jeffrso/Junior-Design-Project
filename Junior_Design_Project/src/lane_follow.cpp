@@ -11,8 +11,8 @@
 
 extern Colors detected_colors[NUM_SENSORS]; // colors detected by read_color()
 
-Colors LANE_COLOR = RED_t; // lane color to follow
-const int STRAIGHT_PWM = 60; // both wheels when going straight (0-255)
+Colors LANE_COLOR = YELLOW_t; // lane color to follow
+const int STRAIGHT_PWM = 50; // both wheels when going straight (0-255)
 const int TURN_PWM = 45; // outer wheel while turning (inner wheel stops)
 
 static bool running = false;
@@ -26,13 +26,13 @@ void setLaneColor(Colors c) {
 void laneFollowStart() {
     // init_color_sensor(); // color sensor LED pins as outputs
     running = true;
-    Serial.printf("following the %s lane\n", colorName(LANE_COLOR));
+    // Serial.printf("following the %s lane\n", colorName(LANE_COLOR));
 }
 
 void laneFollowStop() {
     running = false;
     drive(0, 0);
-    Serial.println("lane follow stopped");
+    // Serial.println("lane follow stopped");
 }
 
 bool laneFollowUpdate() {
@@ -42,7 +42,7 @@ bool laneFollowUpdate() {
 
     if (collisionUpdate()) { // true while something is too close
         drive(0, 0);
-        Serial.println("obstacle: waiting");
+        // Serial.println("obstacle: waiting");
         return true; // still running: resumes once it clears
     }
     
@@ -75,7 +75,7 @@ void findLaneStart() {
     // init_color_sensor();
     findHits = 0;
     running = false;           // make sure lane follow isn't also on
-    Serial.printf("searching for the %s lane\n", colorName(LANE_COLOR));
+    // Serial.printf("searching for the %s lane\n", colorName(LANE_COLOR));
 }
 
 // true once the lane is found.
@@ -86,7 +86,7 @@ bool findLaneUpdate() {
     // }
 
     read_color();
-    bool seen = (detected_colors[0] == LANE_COLOR) ||
+    bool seen = (detected_colors[0] == LANE_COLOR) &&
                 (detected_colors[1] == LANE_COLOR);
 
     findHits = seen ? findHits + 1 : 0;
@@ -94,7 +94,7 @@ bool findLaneUpdate() {
     // currently have this at 4 but should probs be way higher to account for randomness
     if (findHits >= find_threshold) {
         drive(0, 0);
-        Serial.println("lane found");
+        // Serial.println("lane found");
         return true;
     }
 

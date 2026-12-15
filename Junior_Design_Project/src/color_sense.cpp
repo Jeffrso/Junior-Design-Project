@@ -57,7 +57,7 @@ Colors determine_color(float rv, float gv, float bv, uint8_t sensor) {
                 else if (b < 0.18 || gv > 1.5) {
                         return YELLOW_t;
                 }
-                else if (r >= 0.39) {
+                else if (r >= 0.5) {
                         return RED_t;
                 } else {
                         return BLACK_t;

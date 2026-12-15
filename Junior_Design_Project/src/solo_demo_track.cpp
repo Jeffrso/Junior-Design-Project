@@ -16,16 +16,11 @@ typedef enum {
     STATE_RETURN_HOME      // 6
 } RobotState;
 
-typedef enum {
-    LEFT,
-    RIGHT
-} Directions;
 
 RobotState currentState = STATE_INITIALIZE;
-const int STRAIGHT_PWM = 50;
 unsigned long stateStartMs = 0; // when we entered current stateobotState currentStat
 Colors targetColor = RED_t;
-bool bot1 = true;
+bool bot1 = false;
 
 void startSelect() {
     if(bot1) {
@@ -46,54 +41,11 @@ unsigned long timeInState() {
     return millis() - stateStartMs;   // safe across millis() rollover
 }
 
-// from distance demo
-static void setStop() {
-    drive_forward(0, 0);
-    drive_forward(1, 0);
-}
 
 static void setFoward(int pwm) {
-    drive_forward(0, pwm);
-    drive_forward(1, pwm);
+    drive(pwm, pwm);
 }
 
-static void turn180deg(Directions dir) {
-    if (dir == LEFT) {
-        drive_reverse(1,50);
-        drive_forward(0,50);
-    } else {
-        drive_reverse(0,50);
-        drive_forward(1,50);
-    }
-
-    delay(2300);
-    setStop();
-}
-
-static void turntiny(Directions dir) {
-    if (dir == LEFT) {
-        drive_reverse(1,50);
-        drive_forward(0,50);
-    } else {
-        drive_reverse(0,50);
-        drive_forward(1,50);
-    }
-    delay(1300);
-    setStop();
-}
-
-static void turn90deg(Directions dir) {
-    if (dir == LEFT) {
-        drive_forward(0, 60); // both motors forward
-        drive_forward(1, 0);
-    } else {
-        drive_forward(1, 60); // both motors forward
-        drive_forward(0, 0);
-    }
-
-    delay(1900);
-    setStop();
-}
 
 void updateLaneStateThing() {
     // debug_color_print();
@@ -101,22 +53,21 @@ void updateLaneStateThing() {
         case STATE_INITIALIZE:   
         startSelect();
         delay(3000);
-        // whatever we need for setup stuff should happen here
         currentState = STATE_DRIVE_WALL_TURN;
 
         break;
         case STATE_IDLE:    
-        setStop();
+        drive_stop();
         
         break;
 
         case STATE_DRIVE_WALL_TURN: 
-            Serial.println("State: Drive wall turn"); 
+            // Serial.println("State: Drive wall turn"); 
             // drive straight into obstacle and then stop
             setFoward(60);  
 
             if (collisionUpdate()) {
-                setStop();
+                drive_stop();
                 delay(50);
                 // new funcs
                 if (bot1) {
@@ -133,7 +84,7 @@ void updateLaneStateThing() {
 
         case STATE_FIND_LANE: 
        
-            setFoward(STRAIGHT_PWM); 
+            setFoward(DRIVE_PWM); 
             if (findLaneUpdate()) {
                 // maybe we should turn a little here too just to start off straight on lane
                     // runs once
@@ -141,9 +92,9 @@ void updateLaneStateThing() {
                 while (!findLaneUpdate());
                 setLaneColor(targetColor);
                 if(bot1) {
-                    turntiny(LEFT);
+                    turn90deg(LEFT);
                 } else {
-                    turntiny(RIGHT);
+                    turn90deg(RIGHT);
                 }
                 currentState = STATE_LANE_FOLLOW;
             
@@ -185,8 +136,8 @@ void updateLaneStateThing() {
 
 
         
-            Serial.println("Go home");
-            setFoward(STRAIGHT_PWM);
+            // Serial.println("Go home");
+            setFoward(DRIVE_PWM);
             if (collisionUpdate()) {
                 currentState = STATE_IDLE;
             }
