@@ -91,17 +91,17 @@ void turn_for_time(Directions dir, uint32_t time, int pwm) {
 void turn_until_no_wall(Directions dir){
     // collisionUpdate();
     while(obstacleAhead()){
-        if(dir == LEFT){
+        if(dir == RIGHT){
             drive_forward(1, DRIVE_PWM);
             drive_reverse(0, DRIVE_PWM);
         } else {
             drive_forward(0, DRIVE_PWM);
             drive_reverse(1, DRIVE_PWM);
         }
+        collisionUpdate();
     }
-    drive_stop();
     turn_for_time(RIGHT, 700, DEFAULT_TURN_PWM);
-    drive_stop();
+    // drive_stop();
 }
 
 void turn180deg(Directions dir) {

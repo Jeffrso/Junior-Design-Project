@@ -110,16 +110,16 @@ void updateLaneStateThing() {
                     // idk turn here or wiggle smthn?????????
                     if (targetColor != YELLOW_t) {
                         if(bot1) {
-                            turn90deg(LEFT);
+                            turn_until_no_wall(LEFT);
                         } else {
-                            turn90deg(RIGHT);
+                            turn_until_no_wall(RIGHT);
                         }
                         startFinding(YELLOW_t);
                     } else {
                         if(bot1) {
-                            turn90deg(LEFT);
+                            turn_until_no_wall(LEFT);
                         } else {
-                            turn90deg(RIGHT);
+                            turn_until_no_wall(RIGHT);
                         }
                         currentState = STATE_RETURN_HOME;
                     }

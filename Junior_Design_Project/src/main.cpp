@@ -9,9 +9,6 @@
 #include "solo_demo_track.h"
 #include "joint_demo_track.h"
 
-
-// #include "motor_driver.h"
-
 //Note: Comment out all prints before running actual demos and test
 void init_robot() {
   motorSetup();
@@ -40,20 +37,17 @@ void loop() {
   // laneFollowUpdate();
 
   //code for solo demo tracking
-  // updateLaneStateThing();
+  updateLaneStateThing();
 
   // drive(DRIVE_PWM, DRIVE_PWM);
 
 
 
-  drive_forward(RIGHT, DRIVE_PWM);
-  drive_forward(LEFT, DRIVE_PWM);
-  drive_stop();
-  if (collisionUpdate()){
-    turn_until_no_wall();
-  }
-  drive_stop();
-  delay(10000);
+  // drive_forward(RIGHT, DRIVE_PWM);
+  // drive_forward(LEFT, DRIVE_PWM);
+  // if (collisionUpdate()){
+  //   turn_until_no_wall(RIGHT);
+  // }
   
 
 
