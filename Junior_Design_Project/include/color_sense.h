@@ -8,14 +8,8 @@
 #define NUM_COLORS 3
 #define THRESHOLD 2
 
+
 // PCB pins. Order: Left, Middle, Right (sensor 1, 2, 3 on PCB)
-const uint8_t COLOR_PINS[2] = {7, 9}; // COLOR_SENSE_1, _2, _3 (ADC1 pins: still work with WiFi on)
-const uint8_t LED_PINS[2][3] = { // each sensor's own RGB LED: {red, green, blue}
-    {16, 14, 15},// LED1 (RGB1)
-    {38, 1, 2} // LED3 (RGB3)
-
-
-};
 
 typedef enum {
         RED_t,
@@ -24,6 +18,10 @@ typedef enum {
         BLACK_t,
         NONE_t
 } Colors;
+
+extern const uint8_t COLOR_PINS[2];
+extern const uint8_t LED_PINS[2][3];
+extern Colors detected_colors[NUM_SENSORS];
 
 float average_color_read(uint8_t pin, uint8_t sample_size);
 void init_color_sensor();

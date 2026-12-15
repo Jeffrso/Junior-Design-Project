@@ -1,3 +1,4 @@
+#pragma once
 #include <Arduino.h>
 #define R_BITS 12
 #define MAX_VOLTS 3.3

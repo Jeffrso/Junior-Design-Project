@@ -215,50 +215,12 @@ static void setForward() {
     drive_forward(1, STRAIGHT_PWM);
 }
 
-static void turn180deg() { // solo turn180deg: spin in place
-    drive_reverse(0, 50);
-    drive_forward(1, 50);
-    waitMs(2300);
-    setStop();
-}
-
-static void turnLeftTiny() { // solo turntiny: spin right
-    drive_reverse(1, 50);
-    drive_forward(0, 50);
-    waitMs(1300);
-    setStop();
-}
-
-static void turnRightTiny() { // mirror of turnRightTiny
-    drive_reverse(0, 50);
-    drive_forward(1, 50);
-    waitMs(1300);
-    setStop();
-}
-
-static void turnLeft90() { // solo turn90deg
-    drive_forward(0, 60);
-    drive_forward(1, 0);
-    waitMs(1900);
-    setStop();
-}
-
-static void turnRight90() { // mirror of turnRight90
-    drive_forward(0, 0);
-    drive_forward(1, 60);
-    waitMs(1900);
-    setStop();
-}
 
 static void turn90() {
-    if (BOT1) turnLeft90();
-    else turnRight90();
+    if (BOT1) turn90deg(LEFT);
+    else turn90deg(RIGHT);
 }
 
-static void turnOntoLane() {
-    if (BOT1) turnLeftTiny();
-    else turnRightTiny();
-}
 
 // Set up lane finding / following for a color (same as solo demo's startFinding)
 static void startFinding(Colors color) {
@@ -328,7 +290,7 @@ void jointDemoUpdate() {
                 setStop();
                 waitMs(50);
                 Serial.println("wall: turning 180");
-                turn180deg();
+                turn180deg(RIGHT);
                 waitMs(50);
                 startFinding(BOT1 ? BLUE_t : RED_t);
                 goTo(STATE_FIND_FIRST_LANE, BOT1 ? "turned around: straight back until BLUE lane"
@@ -345,7 +307,7 @@ void jointDemoUpdate() {
                 while (!findLaneUpdate());
                 setLaneColor(targetColor);
                 Serial.println("lane found: tiny turn onto it");
-                turnOntoLane();
+                turn90();
                 wsSend(SEND_LANE_FOUND); // Bot 1: Bot 2 may start. Bot 2: Bot 1 may take yellow
                 laneFollowStart();
                 goTo(STATE_FOLLOW_FIRST_LANE, BOT1 ? "on blue: following it to the wall"
@@ -389,7 +351,7 @@ void jointDemoUpdate() {
                 while (!findLaneUpdate());
                 setLaneColor(targetColor);
                 Serial.println("our turn: turn onto yellow");
-                turnOntoLane();
+                turn90();
                 laneFollowStart();
                 goTo(STATE_FOLLOW_YELLOW, "following yellow to the wall");
             }

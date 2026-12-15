@@ -1,5 +1,19 @@
 #include "motor_driver.h"
 
+// true = motor bench test (no WiFi / no state machine, both motors forward at 200)
+const bool MOTOR_TEST_MODE = false;
+
+// Calibration Related Things
+const uint8_t LEFT_MOTOR = 0; // SWAP IF TURNS GO WRONG WAY
+const uint8_t RIGHT_MOTOR = 1;
+
+// Motor mismatch: lower faster motor's trim until bot drives straight (keep both <= 1.0)
+const float LEFT_TRIM = 1.00;
+const float RIGHT_TRIM = 1.00;
+
+const int DRIVE_PWM = 60; // forward/backward speed (0-255)
+const int DEFAULT_TURN_PWM = 45;
+
 // PWM is set up ONCE in motorSetup(). After that, ledcWrite() only changes duty cycle.
 const uint32_t PWM_FREQ = 1000; // Hz (same as analogWrite default)
 const uint8_t PWM_BITS = 8; // duty 0-255
@@ -68,11 +82,11 @@ void drive_stop() {
 void turn_for_time(Directions dir, uint32_t time, int pwm) {
 
     if (dir == LEFT) {
-        drive_reverse(1, pwm);
+        drive_reverse(RIGHT_MOTOR, pwm);
         drive_forward(LEFT_MOTOR, pwm);
     } else {
         drive_reverse(LEFT_MOTOR, pwm);
-        drive_forward(1, pwm);
+        drive_forward(RIGHT_MOTOR, pwm);
     }
 
     delay(time);

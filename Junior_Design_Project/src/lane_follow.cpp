@@ -8,11 +8,7 @@
 #include "color_sense.h"
 
 
-
-extern Colors detected_colors[NUM_SENSORS]; // colors detected by read_color()
-
 Colors LANE_COLOR = YELLOW_t; // lane color to follow
-const int STRAIGHT_PWM = 50; // both wheels when going straight (0-255)
 const int TURN_PWM = 45; // outer wheel while turning (inner wheel stops)
 
 static bool running = false;
@@ -36,9 +32,6 @@ void laneFollowStop() {
 }
 
 bool laneFollowUpdate() {
-    // if (!running) {
-    //     return false;
-    // }
 
     if (collisionUpdate()) { // true while something is too close
         drive(0, 0);
@@ -52,7 +45,7 @@ bool laneFollowUpdate() {
 
     const char* move = "keep last move";
     if (left && right) {
-        drive(STRAIGHT_PWM, STRAIGHT_PWM);
+        drive(DRIVE_PWM, DRIVE_PWM);
         move = "straight";
     } else if (left) {
         drive(TURN_PWM, 0);
@@ -65,7 +58,7 @@ bool laneFollowUpdate() {
     // Serial.printf("L %-6s R %-6s -> %s\n",
     //        colorName(detected_colors[0]), colorName(detected_colors[1]), move);
     // debug_color_print();
-    // drive(0,0);
+    
     return true;
 }
 
@@ -98,7 +91,7 @@ bool findLaneUpdate() {
         return true;
     }
 
-    drive(STRAIGHT_PWM, STRAIGHT_PWM);
+    drive(DRIVE_PWM, DRIVE_PWM);
     return false;
 }
 
