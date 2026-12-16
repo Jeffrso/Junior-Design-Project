@@ -32,7 +32,7 @@ static const char* STATE_NAMES[] = {
 };
 
 static JointState currentState = STATE_INITIALIZE;
-
+int BOT_NUMBER = 1;
 // Change step + print
 static void goTo(JointState s, const char* why) {
     currentState = s;
@@ -40,7 +40,7 @@ static void goTo(JointState s, const char* why) {
 }
 static const int STRAIGHT_PWM = 50;
 static Colors targetColor = RED_t;
-static const bool BOT1 = (BOT_NUMBER == 1);
+bool BOT1 = (BOT_NUMBER == 1);
 
 // What WE post
 static const char* SEND_LANE_FOUND = BOT1 ? B1_SEND_BLUE_FOUND : B2_SEND_RED_FOUND;
@@ -50,6 +50,7 @@ static const char* SEND_HOME = BOT1 ? B1_SEND_HOME : B2_SEND_HOME;
 // RED = connecting to WiFi/server, BLUE = waiting for the other bot
 // GREEN = driving, WHITE flashes = signal (1 start, 2 ack, 3 home), PURPLE = done
 static const uint8_t RGB_LED_PIN = 38;
+
 
 // Only writes to LED when color changes (same as team_states.cpp)
 static void setLed(uint8_t r, uint8_t g, uint8_t b) {
@@ -89,6 +90,23 @@ static bool loggedIn = false;
 static const char* WATCH[] = {B2_WAIT_BLUE_FOUND, B2_WAIT_BOT1_HOME, B1_WAIT_RED_FOUND, B1_WAIT_BOT2_HOME};
 static const int NUM_WATCH = sizeof(WATCH) / sizeof(WATCH[0]);
 static bool seen[NUM_WATCH] = {false};
+
+
+void determine_bot_j() {
+    pinMode(46, INPUT);
+    pinMode(47, OUTPUT);
+    pinMode(48, OUTPUT);
+
+    digitalWrite(47, HIGH);
+    digitalWrite(48, LOW);
+    delay(500);
+    if (digitalRead(46) == HIGH) {
+        BOT_NUMBER = 1;
+    } else {
+        BOT_NUMBER = 2;
+    }
+}
+
 
 // Called by ws.loop() (inside wsReceive) for everything the server does
 static void onServerEvent(WStype_t type, uint8_t* payload, size_t length) {
@@ -254,6 +272,8 @@ void jointDemoUpdate() {
 
     switch (currentState) {
         case STATE_INITIALIZE:
+        determine_bot_j();
+        BOT1 = (BOT_NUMBER == 1);
             // connect + log in (waits here), then same 3 s as solo demo
             ledConnecting();
             wsConnect();
@@ -314,7 +334,10 @@ void jointDemoUpdate() {
                 
                 wsSend(SEND_LANE_FOUND); // Bot 1: Bot 2 may start. Bot 2: Bot 1 may take yellow
                 // Serial.println("lane found: tiny turn onto it");
-                delay(3000); //give time for the teams bot to follow yellow
+                if (!BOT1) {
+                    delay(3000); //give time for the teams bot to follow yellow
+                }
+
                 turn90();
 
                 laneFollowStart();
