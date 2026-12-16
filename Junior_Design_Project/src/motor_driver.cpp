@@ -109,6 +109,18 @@ void turn180deg(Directions dir) {
     turn_for_time(dir, 2400, DEFAULT_TURN_PWM);
 }
 
+void turn180butLess(Directions dir) {
+    turn_for_time(dir, 2200, DEFAULT_TURN_PWM);
+}
+
 void turn90deg(Directions dir) {
     turn_for_time(dir, 1370, DEFAULT_TURN_PWM);
+}
+
+void turnOnYellow(Directions dir) {
+    turn_for_time(dir, 1000, DEFAULT_TURN_PWM);
+}
+
+void turnTinyAgain(Directions dir) {
+    turn_for_time(dir, 1050, DEFAULT_TURN_PWM);
 }

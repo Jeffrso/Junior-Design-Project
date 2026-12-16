@@ -30,8 +30,7 @@ void setup() {
 }
 
 void loop() {
-
-  // debug_color_print();
+   //debug_color_print();
     // check_low_battery();
   // delay(1000);
   
@@ -42,10 +41,7 @@ void loop() {
   //code for solo demo tracking
   // updateLaneStateThing();
 
-
   // drive(DRIVE_PWM, DRIVE_PWM);
-
-
 
   // drive_forward(RIGHT, DRIVE_PWM);
   // drive_forward(LEFT, DRIVE_PWM);
@@ -53,8 +49,6 @@ void loop() {
   //   turn_until_no_wall(RIGHT);
   // }
   
-
-
   //team demo code
   jointDemoUpdate();
 }

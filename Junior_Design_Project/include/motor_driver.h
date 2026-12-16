@@ -38,3 +38,6 @@ void turn_for_time(Directions dir, uint32_t time, int pwm);
 void turn90deg(Directions dir);
 void turn180deg(Directions dir);
 void turn_until_no_wall(Directions dir);
+void turnOnYellow(Directions dir);
+void turn180butLess(Directions dir);
+void turnTinyAgain(Directions dir);
