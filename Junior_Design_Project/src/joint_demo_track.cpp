@@ -40,7 +40,7 @@ static void goTo(JointState s, const char* why) {
 }
 static const int STRAIGHT_PWM = 50;
 static Colors targetColor = RED_t;
-static const bool BOT1 = (BOT_NUMBER == 1);
+bool BOT1 = (BOT_NUMBER == 1);
 
 // What WE post
 static const char* SEND_LANE_FOUND = BOT1 ? B1_SEND_BLUE_FOUND : B2_SEND_RED_FOUND;
@@ -89,6 +89,21 @@ static bool loggedIn = false;
 static const char* WATCH[] = {B2_WAIT_BLUE_FOUND, B2_WAIT_BOT1_HOME, B1_WAIT_RED_FOUND, B1_WAIT_BOT2_HOME};
 static const int NUM_WATCH = sizeof(WATCH) / sizeof(WATCH[0]);
 static bool seen[NUM_WATCH] = {false};
+
+void determine_bot_j() {
+    pinMode(46, INPUT);
+    pinMode(47, OUTPUT);
+    pinMode(48, OUTPUT);
+
+    digitalWrite(47, HIGH);
+    digitalWrite(48, LOW);
+    delay(500);
+    if (digitalRead(46) == HIGH) {
+        BOT_NUMBER = 1;
+    } else {
+        BOT_NUMBER = 2;
+    }
+}
 
 // Called by ws.loop() (inside wsReceive) for everything the server does
 static void onServerEvent(WStype_t type, uint8_t* payload, size_t length) {
@@ -260,6 +275,8 @@ void jointDemoUpdate() {
     switch (currentState) {
         case STATE_INITIALIZE:
             // connect + log in (waits here), then same 3 s as solo demo
+            determine_bot_j();
+            BOT1 = (BOT_NUMBER == 1);
             ledConnecting();
             wsConnect();
             if (SOLO_TEST) {
