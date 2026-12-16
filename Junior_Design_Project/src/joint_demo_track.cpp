@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <WiFi.h>
 #include <WebSocketsClient.h>
+#include <driver/rmt.h>
 #include "esp32_secrets.h"
 #include "motor_driver.h"
 #include "distance.h"
@@ -10,77 +11,106 @@
 
 extern void setLaneColor(Colors c); // lane_follow.cpp
 
-// In order the robot goes through:
 typedef enum {
-    STATE_INITIALIZE, // connect to server
-    STATE_WAIT_START, // Bot 2: wait for "blue lane found"
-    STATE_DRIVE_WALL_TURN,
-    STATE_FIND_LANE,
-    STATE_WAIT_ACK, // Bot 2: on red lane, wait for Bot 1's ack
-    STATE_LANE_FOLLOW,
-    STATE_WAIT_YELLOW, // at yellow lane, wait our turn
-    STATE_RETURN_HOME,
-    STATE_WAIT_BOT2_HOME, // Bot 1: wait for Bot 2 "returned"
-    STATE_IDLE
+    STATE_INITIALIZE, // solo: STATE_INITIALIZE (+ connect to server)
+    STATE_WAIT_START, // (joint only) Bot 2 wait for blue lane found
+    STATE_DRIVE_TO_WALL, // solo: STATE_DRIVE_WALL_TURN
+    STATE_FIND_FIRST_LANE, // solo: STATE_FIND_LANE (red/blue)
+    STATE_FOLLOW_FIRST_LANE, // solo: STATE_LANE_FOLLOW (red/blue)
+    STATE_FIND_YELLOW, // solo: STATE_FIND_LANE (yellow), stops when yellow is first seen
+    STATE_WAIT_YELLOW, // (joint only) wait our turn, then rest of solo's FIND_LANE
+    STATE_FOLLOW_YELLOW, // solo: STATE_LANE_FOLLOW (yellow)
+    STATE_DRIVE_HOME, // solo: STATE_RETURN_HOME (+ flash, post home message)
+    STATE_WAIT_BOT2_HOME, // (joint only) Bot 1 waits for Bot 2 home
+    STATE_DONE // solo: STATE_IDLE
 } JointState;
 
+static const char* STATE_NAMES[] = {
+    "INITIALIZE", "WAIT_START", "DRIVE_TO_WALL", "FIND_FIRST_LANE",
+    "FOLLOW_FIRST_LANE", "FIND_YELLOW", "WAIT_YELLOW", "FOLLOW_YELLOW", "DRIVE_HOME",
+    "WAIT_BOT2_HOME", "DONE"
+};
+
 static JointState currentState = STATE_INITIALIZE;
-static const int STRAIGHT_PWM = 45;
+
+// Change step + print
+static void goTo(JointState s, const char* why) {
+    currentState = s;
+    Serial.printf("[STEP %s] %s\n", STATE_NAMES[s], why);
+}
+
+static const int STRAIGHT_PWM = 50;
 static Colors targetColor = RED_t;
-static const bool BOT1 = (BOT_NUMBER == 1);
+bool BOT1 = (BOT_NUMBER == 1);
 
-// Copied functions from solo_demo_track.cpp
-static void setStop() {
-    drive_forward(0, 0);
-    drive_forward(1, 0);
+// What WE post
+static const char* SEND_LANE_FOUND = BOT1 ? B1_SEND_BLUE_FOUND : B2_SEND_RED_FOUND;
+static const char* SEND_HOME = BOT1 ? B1_SEND_HOME : B2_SEND_HOME;
+
+// ON-BOARD RGB LED (pin 38)
+// RED = connecting to WiFi/server, BLUE = waiting for the other bot
+// GREEN = driving, WHITE flashes = signal (1 start, 2 ack, 3 home), PURPLE = done
+static const uint8_t RGB_LED_PIN = 38;
+
+// Only writes to LED when color changes (same as team_states.cpp)
+static void setLed(uint8_t r, uint8_t g, uint8_t b) {
+    static uint32_t last = 0xFFFFFFFF;
+    static bool ledDriverStarted = false;
+    uint32_t c = ((uint32_t)r << 16) | ((uint32_t)g << 8) | b;
+    if (c == last) {
+        return;
+    }
+    last = c;
+    digitalWrite(RGB_LED_PIN, LOW);
+    delayMicroseconds(300);
+    if (ledDriverStarted) {
+        rmt_set_gpio(RMT_CHANNEL_0, RMT_MODE_TX, (gpio_num_t)RGB_LED_PIN, false);
+    }
+    neopixelWrite(RGB_LED_PIN, r, g, b);
+    ledDriverStarted = true;
+    pinMode(RGB_LED_PIN, OUTPUT);
+    digitalWrite(RGB_LED_PIN, LOW);
 }
+static void ledConnecting() { setLed(40, 0, 0); }
+static void ledWaiting() { setLed(0, 0, 40); }
+static void ledDriving() { setLed(0, 40, 0); }
+static void ledDone() { setLed(30, 0, 30); }
 
-static void setFoward() {
-    drive_forward(0, STRAIGHT_PWM);
-    drive_forward(1, STRAIGHT_PWM);
-}
-
-static void turn180deg() {
-    drive_forward(0, 0); // both motors forward
-    drive_forward(1, 60);
-    delay(3800);
-}
-
-static void turntiny() {
-    drive_forward(0, 0); // both motors forward
-    drive_forward(1, 50);
-    delay(500);
-}
-
-static void turn90deg() {
-    drive_forward(0, 0); // both motors forward
-    drive_forward(1, 60);
-    delay(1900);
-}
-
-static void startFinding(Colors color) {
-    targetColor = color;
-    setLaneColor(color);
-    findLaneStart();
-    currentState = STATE_FIND_LANE;
-}
-
-// Server: WiFi, login, posting, watching for the other bot's messages, etc.
+// WEBSOCKET (same approach as web.cpp):
+//   wsConnect() - once at start: WiFi, server, login (waits until done)
+//   wsSend(msg) - post a message to server
+//   wsReceive(msg) - read new messages; true once msg has arrived
+//                    (wsReceive() with no msg just keeps the connection going)
 
 static WebSocketsClient ws;
-static bool wifiStarted = false;
-static bool wsStarted = false;
 static bool loggedIn = false;
 
-// Messages we wait for: seen[i] goes true when WATCH[i] arrives (stays true)
-static const char* WATCH[] = {MSG_BLUE_FOUND, MSG_RED_FOUND, MSG_ACK, MSG_BOT1_RETURNED, MSG_BOT2_RETURNED};
+// Messages we wait for: seen[i] goes true when WATCH[i] arrives (stays true,
+// so a message that came while we were busy turning isn't lost)
+static const char* WATCH[] = {B2_WAIT_BLUE_FOUND, B2_WAIT_BOT1_HOME, B1_WAIT_RED_FOUND, B1_WAIT_BOT2_HOME};
 static const int NUM_WATCH = sizeof(WATCH) / sizeof(WATCH[0]);
 static bool seen[NUM_WATCH] = {false};
 
+// void determine_bot_j() {
+//     pinMode(46, INPUT);
+//     pinMode(47, OUTPUT);
+//     pinMode(48, OUTPUT);
+
+//     digitalWrite(47, HIGH);
+//     digitalWrite(48, LOW);
+//     delay(500);
+//     if (digitalRead(46) == HIGH) {
+//         BOT_NUMBER = 1;
+//     } else {
+//         BOT_NUMBER = 2;
+//     }
+// }
+
+// Called by ws.loop() (inside wsReceive) for everything the server does
 static void onServerEvent(WStype_t type, uint8_t* payload, size_t length) {
     switch (type) {
         case WStype_CONNECTED:
-            Serial.println("connected to server, logging in");
+            Serial.println("connected to server, logging in as " CLIENT_ID);
             ws.sendTXT(CLIENT_ID); // first message must be an approved ID
             break;
 
@@ -89,16 +119,19 @@ static void onServerEvent(WStype_t type, uint8_t* payload, size_t length) {
             for (size_t i = 0; i < length; i++) {
                 m += (char)payload[i];
             }
-            Serial.printf("server: %s\n", m.c_str());
+            Serial.printf("received: %s\n", m.c_str());
             if (m.indexOf("\"authenticated\"") >= 0 && m.indexOf("\"ok\"") >= 0) {
                 loggedIn = true;
+                Serial.println("logged in");
             }
             if (m.indexOf("\"error\"") >= 0) {
+                loggedIn = false;
                 Serial.println("server said error (ID not approved?)");
             }
             for (int i = 0; i < NUM_WATCH; i++) {
-                if (m.indexOf(WATCH[i]) >= 0) {
+                if (!seen[i] && m.indexOf(WATCH[i]) >= 0) {
                     seen[i] = true;
+                    Serial.printf(">>> got \"%s\"\n", WATCH[i]);
                 }
             }
             break;
@@ -114,212 +147,320 @@ static void onServerEvent(WStype_t type, uint8_t* payload, size_t length) {
     }
 }
 
-// Call every loop: connects WiFi, then server, then reads messages
-static void serverUpdate() {
-    if (!wifiStarted) {
-        WiFi.begin(SECRET_SSID, SECRET_PASS);
-        wifiStarted = true;
-        Serial.println("connecting to WiFi " SECRET_SSID);
+// 1) Connect to WiFi + server and log in. Waits until logged in.
+static void wsConnect() {
+    Serial.print("connecting to WiFi " SECRET_SSID);
+    WiFi.begin(SECRET_SSID, SECRET_PASS);
+    while (WiFi.status() != WL_CONNECTED) {
+        delay(500);
+        Serial.print(".");
     }
-    if (WiFi.status() != WL_CONNECTED) {
-        return;
+    Serial.print("\nWiFi connected, robot IP ");
+    Serial.println(WiFi.localIP());
+
+    Serial.println("connecting to class server " CLASS_SERVER_IP);
+    ws.begin(CLASS_SERVER_IP, CLASS_SERVER_PORT, "/ws");
+    ws.onEvent(onServerEvent);
+    ws.setReconnectInterval(5000);
+    ws.enableHeartbeat(15000, 3000, 2);
+
+    while (!loggedIn) {
+        ws.loop();
+        delay(10);
     }
-    if (!wsStarted) {
-        if (USE_LAPTOP_SERVER) {
-            Serial.println("USING LAPTOP TEST SERVER " LAPTOP_IP ", not the class server");
-            ws.begin(LAPTOP_IP, LAPTOP_PORT, "/ws");
-        } else {
-            ws.begin(CLASS_SERVER_IP, CLASS_SERVER_PORT, "/ws");
-        }
-        ws.onEvent(onServerEvent);
-        ws.setReconnectInterval(5000);
-        ws.enableHeartbeat(15000, 3000, 2);
-        wsStarted = true;
-    }
-    ws.loop();
 }
 
-// true once the other bot's msg has arrived (even if it came while we were busy!)
-static bool heard(const char* msg) {
+// 2) Post msg to server (keeps retrying until it goes through)
+static void wsSend(const char* msg) {
+    while (!(loggedIn && ws.sendTXT(msg))) {
+        ws.loop();
+        delay(10);
+    }
+    Serial.printf("sent \"%s\"\n", msg);
+}
+
+// SOLO TEST: what we type in Serial Monitor gets posted to the server
+static void readTypedMessages() {
+    if (!SOLO_TEST || !loggedIn || !Serial.available()) {
+        return;
+    }
+    String line = Serial.readStringUntil('\n');
+    line.trim();
+    if (line.length() == 0) return;
+    // 1 / 2 = the other bot's two messages, in order
+    if (line == "1") line = BOT1 ? B1_WAIT_RED_FOUND : B2_WAIT_BLUE_FOUND;
+    else if (line == "2") line = BOT1 ? B1_WAIT_BOT2_HOME : B2_WAIT_BOT1_HOME;
+    Serial.print("[you as other bot] ");
+    wsSend(line.c_str());
+}
+
+// 3) Read new messages from server. Call often (every loop).
+//    Returns true once msg has arrived.
+static bool wsReceive(const char* msg = nullptr) {
+    ws.loop();
+    readTypedMessages(); // SOLO_TEST only
+    if (msg == nullptr) {
+        return false;
+    }
     for (int i = 0; i < NUM_WATCH; i++) {
         if (strcmp(WATCH[i], msg) == 0) {
             return seen[i];
         }
     }
+    Serial.printf("RECEIVED %s\n", msg);
     return false;
 }
 
-// Post msg to server, retrying until it goes through
-static void post(const char* msg) {
-    while (!(loggedIn && ws.sendTXT(msg))) {
-        serverUpdate();
-        delay(10);
+// delay() that keeps reading the server, so messages aren't stuck while turning
+static void waitMs(unsigned long ms) {
+    unsigned long start = millis();
+    while (millis() - start < ms) {
+        wsReceive();
+        delay(5);
     }
-    Serial.printf("posted \"%s\"\n", msg);
 }
 
-// External signal: stop and flash both color sensor LEDs white n times (1 = starting, 2 = ack, 3 = home)
+// MOVES (from solo_demo_track.cpp)
+static void setStop() {
+    drive_forward(0, 0);
+    drive_forward(1, 0);
+}
+
+static void setForward() {
+    drive_forward(0, STRAIGHT_PWM);
+    drive_forward(1, STRAIGHT_PWM);
+}
+
+
+static void turn90() {
+    if (BOT1) turn90deg(LEFT);
+    else turn90deg(RIGHT);
+}
+
+static void turnYellow() {
+    if (BOT1) turnOnYellow(LEFT);
+    else turnOnYellow(RIGHT);
+}
+
+
+// Set up lane finding / following for a color (same as solo demo's startFinding)
+static void startFinding(Colors color) {
+    targetColor = color;
+    setLaneColor(color);
+    findLaneStart();
+}
+
+// External signal: stop and flash RGB LED + both color sensor LEDs white n times
+// (1 = starting, 2 = ack, 3 = home)
 static void flashSignal(int n, const char* what) {
     setStop();
     Serial.printf("SIGNAL x%d: %s\n", n, what);
     for (int i = 0; i < 2 * n; i++) {
+        bool on = (i % 2 == 0);
+        setLed(on ? 60 : 0, on ? 60 : 0, on ? 60 : 0);
         for (int s = 0; s < NUM_SENSORS; s++) {
             for (int c = 0; c < NUM_COLORS; c++) {
-                digitalWrite(LED_PINS[s][c], i % 2 == 0 ? HIGH : LOW);
+                if (LED_PINS[s][c] != RGB_LED_PIN) { // pin 38 = on-board LED, set above
+                    digitalWrite(LED_PINS[s][c], on ? HIGH : LOW);
+                }
             }
         }
-        delay(300);
-    }
-}
-
-// Func for why ESP32 last restarted, sent with MSG_ONLINE
-static const char* resetReason() {
-    switch (esp_reset_reason()) {
-        case ESP_RST_POWERON:
-            return "power on";
-        case ESP_RST_EXT:
-            return "reset pin";
-        case ESP_RST_SW:
-            return "software";
-        case ESP_RST_PANIC:
-            return "CRASH (panic)";
-        case ESP_RST_INT_WDT:
-        case ESP_RST_TASK_WDT:
-        case ESP_RST_WDT:
-            return "CRASH (watchdog)";
-        case ESP_RST_BROWNOUT:
-            return "BROWNOUT (low voltage)";
-        default:
-            return "other";
+        waitMs(300);
     }
 }
 
 // JOINT RUN
 void jointDemoUpdate() {
-    serverUpdate();
+    wsReceive(); // read new server messages every loop
 
     switch (currentState) {
         case STATE_INITIALIZE:
-        // wait for server login, then same 3 s as solo demo
-        if (!loggedIn) break;
-        delay(3000);
-        post((String(MSG_ONLINE) + " (last reset: " + resetReason() + ")").c_str());
-        if (BOT1) {
-            flashSignal(1, "Bot 1 starting");
-            currentState = STATE_DRIVE_WALL_TURN;
-        } else {
-            Serial.println("W: Bot 2 waiting for \"blue lane found\"");
-            currentState = STATE_WAIT_START;
-        }
-        break;
+            // connect + log in (waits here), then same 3 s as solo demo
+            // determine_bot_j();
+            // BOT1 = (BOT_NUMBER == 1);
+            ledConnecting();
+            wsConnect();
+            if (SOLO_TEST) {
+                Serial.println(BOT1 ? "SOLO TEST: you are Bot 2. Type 1 = \"" B1_WAIT_RED_FOUND "\", 2 = \"" B1_WAIT_BOT2_HOME "\""
+                                    : "SOLO TEST: you are Bot 1. Type 1 = \"" B2_WAIT_BLUE_FOUND "\", 2 = \"" B2_WAIT_BOT1_HOME "\"");
+            }
+            ledWaiting();
+            waitMs(3000);
+            if (BOT1) {
+                flashSignal(1, "Bot 1 starting");
+                goTo(STATE_DRIVE_TO_WALL, "Bot 1 starts: straight until the wall");
+            } else {
+                goTo(STATE_WAIT_START, "Bot 2 waiting for \"" B2_WAIT_BLUE_FOUND "\"");
+            }
+            break;
 
         case STATE_WAIT_START:
-        // Bot 2: start once Bot 1 is on blue lane
-        setStop();
-        if (heard(MSG_BLUE_FOUND)) {
-            flashSignal(1, "Bot 2 starting");
-            currentState = STATE_DRIVE_WALL_TURN;
-        }
-        break;
-
-        case STATE_DRIVE_WALL_TURN:
-        // drive straight into wall (Bot 1: Bot 2) then stop, turn around, look for our lane
-        drive_forward(1, STRAIGHT_PWM);
-        drive_forward(0, STRAIGHT_PWM);
-
-        if (collisionUpdate()) {
+            // Bot 2: start once Bot 1 is on blue lane
             setStop();
-            delay(50);
-            turn180deg();
-            delay(50);
-            startFinding(BOT1 ? BLUE_t : RED_t);
-        }
-        break;
-
-        case STATE_FIND_LANE:
-        setFoward();
-        if (findLaneUpdate()) { // stops on lane
-            // Any waiting happens here, BEFORE tiny turn, so turntiny() always goes
-            // straight into lane following like solo demo
-            if (targetColor == YELLOW_t) {
-                currentState = STATE_WAIT_YELLOW; // wait our turn on yellow
-            } else if (BOT1) {
-                post(MSG_BLUE_FOUND); // Bot 2 may start
-                turntiny();
-                currentState = STATE_LANE_FOLLOW;
-            } else {
-                post(MSG_RED_FOUND); // Bot 1 may take yellow
-                Serial.println("Bot 2 waiting for ack");
-                currentState = STATE_WAIT_ACK;
+            ledWaiting();
+            if (wsReceive(B2_WAIT_BLUE_FOUND)) {
+                flashSignal(1, "Bot 2 starting");
+                goTo(STATE_DRIVE_TO_WALL, "got blue lane found: straight until the wall");
             }
-        }
-        break;
+            break;
 
-        case STATE_WAIT_ACK:
-        // Bot 2: stay at red lane until Bot 1 acks, then same as solo
-        setStop();
-        if (heard(MSG_ACK)) {
-            turntiny();
-            currentState = STATE_LANE_FOLLOW;
-        }
-        break;
+        case STATE_DRIVE_TO_WALL:
+            // straight across the board until wall, then turn around (same as solo demo)
+            ledDriving();
+            drive_forward(1, 60);
+            drive_forward(0, 60);
+            if (collisionUpdate()) {
+                setStop();
+                waitMs(50);
+                // Serial.println("wall: turning 180");
+                if (BOT1) {
+                    turn180butLess(RIGHT);
+                } else {
+                    turn180deg(LEFT);
+                }
+                
+                waitMs(50);
+                startFinding(BOT1 ? BLUE_t : RED_t);
+                goTo(STATE_FIND_FIRST_LANE, BOT1 ? "turned around: straight back until BLUE lane"
+                                                : "turned around: straight back until RED lane");
+            }
+            break;
 
-        case STATE_LANE_FOLLOW:
-        laneFollowStart();
+        case STATE_FIND_FIRST_LANE:
+            // straight back until our lane, then tiny turn onto it (same as solo demo)
+            ledDriving();
+            setForward();
+            if (findLaneUpdate()) { // stops on lane
+                setLaneColor(BLACK_t);
+                while (!findLaneUpdate());
+                setLaneColor(targetColor);
+                
+                wsSend(SEND_LANE_FOUND); // Bot 1: Bot 2 may start. Bot 2: Bot 1 may take yellow
+                // Serial.println("lane found: tiny turn onto it");
+                if(!BOT1) {
+                    delay(3000);
+                }
+                 //give time for the teams bot to follow 
+                 if(BOT1) {
+                    turnTinyAgain(LEFT);
+                 } else {
+                    turn90();
+                 }
+                
 
-        if (collisionUpdate()) {
-            laneFollowStop();
-            if (targetColor != YELLOW_t) {
-                turn90deg();
+                laneFollowStart();
+              
+                goTo(STATE_FOLLOW_FIRST_LANE, BOT1 ? "on blue: following it to the wall"
+                                                : "on red: following it to the wall");
+            }
+            break;
+
+        case STATE_FOLLOW_FIRST_LANE:
+            // follow red (Bot 2) / blue (Bot 1) to wall, then right 90 and look for yellow
+            ledDriving();
+            if (collisionUpdate()) {
+                laneFollowStop();
+                // Serial.println("wall at end of lane: turning right 90");
+                if (BOT1) {
+                    turn_until_no_wall(LEFT);
+                } else {
+                     turn_until_no_wall(RIGHT);
+                }
+               
                 startFinding(YELLOW_t);
+                goTo(STATE_FIND_YELLOW, "straight until YELLOW lane");
             } else {
-                turn90deg();
-                currentState = STATE_RETURN_HOME;
+                laneFollowUpdate();
             }
-        } else {
-            laneFollowUpdate();
-        }
-        break;
+            break;
+
+        case STATE_FIND_YELLOW:
+            // straight until yellow, then stop and wait our turn
+            ledDriving();
+            setForward();
+            if (findLaneUpdate()) { // stops on lane
+                setLaneColor(BLACK_t);
+                while (!findLaneUpdate());
+                setLaneColor(targetColor);
+                // drive(60,60);
+                // delay(100);
+                
+                goTo(STATE_WAIT_YELLOW, BOT1 ? "at yellow: waiting for \"" B1_WAIT_RED_FOUND "\""
+                                            : "at yellow: waiting for \"" B2_WAIT_BOT1_HOME "\"");
+            }
+            break;
 
         case STATE_WAIT_YELLOW:
-        // Bot 1 waits for "red lane found" (then acks), Bot 2 waits for Bot 1 home
-        setStop();
-        if (heard(BOT1 ? MSG_RED_FOUND : MSG_BOT1_RETURNED)) {
-            if (BOT1) {
-                flashSignal(2, "Bot 1 ack: red lane found");
-                post(MSG_ACK); // Bot 2 may continue to yellow start
-            }
-            turntiny(); // same as solo
-            currentState = STATE_LANE_FOLLOW;
-        }
-        break;
-
-        case STATE_RETURN_HOME:
-        drive_forward(1, STRAIGHT_PWM);
-        drive_forward(0, STRAIGHT_PWM);
-
-        if (collisionUpdate()) {
+            // Bot 1 waits for "red lane found" (ack = LED flash), Bot 2 waits for Bot 1 home
             setStop();
-            flashSignal(3, BOT1 ? "Bot 1 home" : "Bot 2 home");
-            post(BOT1 ? MSG_BOT1_RETURNED : MSG_BOT2_RETURNED);
-            currentState = BOT1 ? STATE_WAIT_BOT2_HOME : STATE_IDLE;
-        }
-        break;
+            ledWaiting();
+            if (wsReceive(BOT1 ? B1_WAIT_RED_FOUND : B2_WAIT_BOT1_HOME)) {
+                if (BOT1) {
+                    flashSignal(2, "Bot 1 ack: red lane found");
+                }
+                // setLaneColor(BLACK_t);
+                // while (!findLaneUpdate());
+                // setLaneColor(targetColor);
+                // Serial.println("our turn: turn onto yellow");
+                //turn90();
+                turnYellow();
+                 
+       
+
+                laneFollowStart();
+                goTo(STATE_FOLLOW_YELLOW, "following yellow to the wall");
+            }
+            break;
+
+        case STATE_FOLLOW_YELLOW:
+            // follow yellow to wall, then right 90 toward home
+            ledDriving();
+            if (collisionUpdate()) {
+                laneFollowStop();
+                Serial.println("wall at end of yellow: turning right 90");
+                 if (BOT1) {
+                    turn_until_no_wall(LEFT);
+                } else {
+                     turn_until_no_wall(RIGHT);
+                }
+                goTo(STATE_DRIVE_HOME, "straight until the wall");
+            } else {
+                laneFollowUpdate();
+            }
+            break;
+
+        case STATE_DRIVE_HOME:
+            // straight until wall, then stop, signal, post "returned"
+            ledDriving();
+            setForward();
+            if (collisionUpdate()) {
+                setStop();
+                flashSignal(3, BOT1 ? "Bot 1 home" : "Bot 2 home");
+                wsSend(SEND_HOME);
+                if (BOT1) {
+                    goTo(STATE_WAIT_BOT2_HOME, "home: waiting for \"" B1_WAIT_BOT2_HOME "\"");
+                } else {
+                    goTo(STATE_DONE, "Bot 2 home: DONE");
+                }
+            }
+            break;
 
         case STATE_WAIT_BOT2_HOME:
-        // Bot 1: acknowledge Bot 2 is home
-        setStop();
-        if (heard(MSG_BOT2_RETURNED)) {
-            flashSignal(2, "Bot 1 ack: Bot 2 home");
-            currentState = STATE_IDLE;
-        }
-        break;
+            // Bot 1: acknowledge Bot 2 is home
+            setStop();
+            ledWaiting();
+            if (wsReceive(B1_WAIT_BOT2_HOME)) {
+                flashSignal(2, "Bot 1 ack: Bot 2 home");
+                goTo(STATE_DONE, "Bot 1: DONE");
+            }
+            break;
 
-        case STATE_IDLE:
-        setStop();
-        break;
+        case STATE_DONE:
+            setStop();
+            ledDone();
+            break;
 
         default:
-        break;
+            break;
     }
 }

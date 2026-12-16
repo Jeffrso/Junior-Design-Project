@@ -1,4 +1,13 @@
 #include "motor_driver.h"
+#include "distance.h"
+
+const bool MOTOR_TEST_MODE = false;
+
+const uint8_t LEFT_MOTOR = 0;
+const uint8_t RIGHT_MOTOR = 1;
+
+const int DRIVE_PWM = 90;
+const int DEFAULT_TURN_PWM = 45;
 
 // PWM is set up ONCE in motorSetup(). After that, ledcWrite() only changes duty cycle.
 const uint32_t PWM_FREQ = 1000; // Hz (same as analogWrite default)
@@ -56,6 +65,62 @@ static void setMotor(uint8_t motor, int pwm) {
 }
 
 void drive(int left, int right) {
-    setMotor(LEFT_MOTOR, (int)(left * LEFT_TRIM));
-    setMotor(RIGHT_MOTOR, (int)(right * RIGHT_TRIM));
+    setMotor(LEFT_MOTOR, (int)(left));
+    setMotor(RIGHT_MOTOR, (int)(right));
+}
+
+void drive_stop() {
+    drive(0,0);
+}
+
+
+void turn_for_time(Directions dir, uint32_t time, int pwm) {
+
+    if (dir == LEFT) {
+        drive_reverse(RIGHT_MOTOR, pwm);
+        drive_forward(LEFT_MOTOR, pwm);
+    } else {
+        drive_reverse(LEFT_MOTOR, pwm);
+        drive_forward(RIGHT_MOTOR, pwm);
+    }
+
+    delay(time);
+    drive_stop();
+}
+
+void turn_until_no_wall(Directions dir){
+    // collisionUpdate();
+    while(obstacleAhead()){
+        if(dir == RIGHT){
+            drive_forward(1, DRIVE_PWM);
+            drive_reverse(0, DRIVE_PWM);
+        } else {
+            drive_forward(0, DRIVE_PWM);
+            drive_reverse(1, DRIVE_PWM);
+        }
+        collisionUpdate();
+    }
+
+    turn_for_time(dir, 600, DEFAULT_TURN_PWM);
+    // drive_stop();
+}
+
+void turn180deg(Directions dir) {
+    turn_for_time(dir, 2400, DEFAULT_TURN_PWM);
+}
+
+void turn180butLess(Directions dir) {
+    turn_for_time(dir, 2200, DEFAULT_TURN_PWM);
+}
+
+void turn90deg(Directions dir) {
+    turn_for_time(dir, 1370, DEFAULT_TURN_PWM);
+}
+
+void turnOnYellow(Directions dir) {
+    turn_for_time(dir, 1000, DEFAULT_TURN_PWM);
+}
+
+void turnTinyAgain(Directions dir) {
+    turn_for_time(dir, 1050, DEFAULT_TURN_PWM);
 }
