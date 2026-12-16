@@ -6,7 +6,7 @@ const bool JOINT_MODE = true;
 const bool SOLO_TEST = false;
 
 // 1 = starts lower left (blue lane), 2 = starts upper left (red lane)
-const int BOT_NUMBER = 1;
+const int BOT_NUMBER = 2;
 
 // Class server
 #define CLASS_SERVER_IP "10.5.9.24"
@@ -32,9 +32,9 @@ const uint16_t CLASS_SERVER_PORT = 80;
 //for testing with our robots
 
 // Nav #1: BOT 2
-#define B2_WAIT_BLUE_FOUND "BITBANGER:blue lane found" // they post (on blue) -> we start
+#define B2_WAIT_BLUE_FOUND "DJKP1" // they post (on blue) -> we start
 #define B2_SEND_RED_FOUND "BITBANGER:red lane found" // we post (on red) -> they take yellow
-#define B2_WAIT_BOT1_HOME "BITBANGER:bot returned" // they post (home) -> we take yellow
+#define B2_WAIT_BOT1_HOME "DJKP4" // they post (home) -> we take yellow
 #define B2_SEND_HOME "BITBANGER:bot2 returned" // we post (home)
 
 // Nav #2: BOT 1

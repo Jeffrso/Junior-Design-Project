@@ -44,19 +44,20 @@ void setup() {
 }
 
 void loop() {
+  
 //  check_low_battery();
 //  delay(1000);
-  if (JOINT_MODE) {
+  // if (JOINT_MODE) {
     jointDemoUpdate();
-    return;
-  }
-  updateLaneStateThing();
+  //   return;
+  // }
+  // updateLaneStateThing();
 // debug_color_print();
-
+// delay(1000);
   // Serial.println("Right before running laneTestLoop");
   // if (LANE_TEST_MODE) {
   //   // Serial.println("Running laneTestLoop");
-    laneTestLoop(); // Enter = start/stop
+    // laneTestLoop(); // Enter = start/stop
   //   return;
   // }
   // if (STATE_TEST_MODE) {
