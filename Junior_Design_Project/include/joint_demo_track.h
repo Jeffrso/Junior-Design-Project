@@ -8,10 +8,7 @@ const bool SOLO_TEST = false;
 // 1 = starts lower left (blue lane), 2 = starts upper left (red lane)
 const int BOT_NUMBER = 1;
 
-// Server stuff
-const bool USE_LAPTOP_SERVER = true;
-#define LAPTOP_IP "10.5.15.222"
-const uint16_t LAPTOP_PORT = 8765;
+// Class server
 #define CLASS_SERVER_IP "10.5.9.24"
 const uint16_t CLASS_SERVER_PORT = 80;
 #define CLIENT_ID "BITBANGER124" // first message to the server
