@@ -39,7 +39,7 @@ static void goTo(JointState s, const char* why) {
     Serial.printf("[STEP %s] %s\n", STATE_NAMES[s], why);
 }
 int BOT_NUMBER =1 ;
-static const int STRAIGHT_PWM = 50;
+static const int STRAIGHT_PWM = DRIVE_PWM;
 static Colors targetColor = RED_t;
 bool BOT1 = (BOT_NUMBER == 1);
 
