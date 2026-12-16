@@ -81,7 +81,7 @@ void updateLaneStateThing() {
         case STATE_DRIVE_WALL_TURN: 
             // Serial.println("State: Drive wall turn"); 
             // drive straight into obstacle and then stop
-            setFoward(60);  
+            setFoward(DRIVE_PWM);  
 
             if (collisionUpdate()) {
                 drive_stop();

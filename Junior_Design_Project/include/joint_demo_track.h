@@ -5,8 +5,7 @@ const bool JOINT_MODE = true;
 
 const bool SOLO_TEST = false;
 
-// 1 = blue lane, 2 = red lane
-int BOT_NUMBER = 1;
+
 
 // Class server
 #define CLASS_SERVER_IP "10.5.9.24"

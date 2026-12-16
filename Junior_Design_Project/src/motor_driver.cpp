@@ -6,7 +6,7 @@ const bool MOTOR_TEST_MODE = false;
 const uint8_t LEFT_MOTOR = 0;
 const uint8_t RIGHT_MOTOR = 1;
 
-const int DRIVE_PWM = 60;
+const int DRIVE_PWM = 90;
 const int DEFAULT_TURN_PWM = 45;
 
 // PWM is set up ONCE in motorSetup(). After that, ledcWrite() only changes duty cycle.
