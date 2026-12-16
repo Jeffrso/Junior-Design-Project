@@ -110,5 +110,5 @@ void turn180deg(Directions dir) {
 }
 
 void turn90deg(Directions dir) {
-    turn_for_time(dir, 1300, DEFAULT_TURN_PWM);
+    turn_for_time(dir, 1370, DEFAULT_TURN_PWM);
 }

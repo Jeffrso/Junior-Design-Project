@@ -32,8 +32,10 @@ void setup() {
 void loop() {
 
   // debug_color_print();
-  // delay(500);
+    // check_low_battery();
+  // delay(1000);
   
+  // drive(60, 60);
   //isolated test for lane follow
   // laneFollowUpdate();
 

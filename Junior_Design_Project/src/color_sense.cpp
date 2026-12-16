@@ -28,7 +28,7 @@ Colors determine_color(float rv, float gv, float bv, uint8_t sensor) {
                 }
                 // yellow B/G ~0.10-0.16 (rises with brightness), black/red >= 0.25
                 // G > 1.8 backs this up: yellow G is 2.0-2.6, blue ~1.24, black/red ~0.5
-                else if (b < 0.20 || gv > 1.8) {
+                else if (b < 0.15 || gv > 1.8) {
                         return YELLOW_t;
                 }
                 else if (r >= 0.51) {
@@ -46,7 +46,7 @@ Colors determine_color(float rv, float gv, float bv, uint8_t sensor) {
                 else if (b < 0.18 || gv > 1.5) {
                         return YELLOW_t;
                 }
-                else if (r >= 0.5) {
+                else if (r >= 0.42) {
                         return RED_t;
                 } else {
                         return BLACK_t;

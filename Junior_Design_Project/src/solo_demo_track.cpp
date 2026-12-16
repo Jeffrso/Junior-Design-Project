@@ -23,9 +23,20 @@ Colors targetColor = RED_t;
 bool bot1 = true;
 
 
-// void determine_bot() {
-//     pinMode(PLACEHOLDER, INPUT)
-// }
+void determine_bot() {
+    pinMode(46, INPUT);
+    pinMode(47, OUTPUT);
+    pinMode(48, OUTPUT);
+
+    digitalWrite(47, HIGH);
+    digitalWrite(48, LOW);
+    delay(500);
+    if (digitalRead(46) == HIGH) {
+        bot1 = true;
+    } else {
+        bot1 = false;
+    }
+}
 
 void startSelect() {
     if(bot1) {
@@ -55,7 +66,8 @@ static void setFoward(int pwm) {
 void updateLaneStateThing() {
     // debug_color_print();
     switch (currentState) {
-        case STATE_INITIALIZE:   
+        case STATE_INITIALIZE: 
+        determine_bot();  
         startSelect();
         delay(1000);
         currentState = STATE_DRIVE_WALL_TURN;

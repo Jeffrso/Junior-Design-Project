@@ -289,8 +289,13 @@ void jointDemoUpdate() {
             if (collisionUpdate()) {
                 setStop();
                 waitMs(50);
-                Serial.println("wall: turning 180");
-                turn180deg(RIGHT);
+                // Serial.println("wall: turning 180");
+                if (BOT1) {
+                    turn180deg(RIGHT);
+                } else {
+                    turn180deg(LEFT);
+                }
+                
                 waitMs(50);
                 startFinding(BOT1 ? BLUE_t : RED_t);
                 goTo(STATE_FIND_FIRST_LANE, BOT1 ? "turned around: straight back until BLUE lane"
@@ -306,10 +311,14 @@ void jointDemoUpdate() {
                 setLaneColor(BLACK_t);
                 while (!findLaneUpdate());
                 setLaneColor(targetColor);
-                Serial.println("lane found: tiny turn onto it");
-                turn90();
+                
                 wsSend(SEND_LANE_FOUND); // Bot 1: Bot 2 may start. Bot 2: Bot 1 may take yellow
+                // Serial.println("lane found: tiny turn onto it");
+                delay(3000); //give time for the teams bot to follow yellow
+                turn90();
+
                 laneFollowStart();
+              
                 goTo(STATE_FOLLOW_FIRST_LANE, BOT1 ? "on blue: following it to the wall"
                                                 : "on red: following it to the wall");
             }
@@ -320,8 +329,13 @@ void jointDemoUpdate() {
             ledDriving();
             if (collisionUpdate()) {
                 laneFollowStop();
-                Serial.println("wall at end of lane: turning right 90");
-                turn90();
+                // Serial.println("wall at end of lane: turning right 90");
+                if (BOT1) {
+                    turn_until_no_wall(LEFT);
+                } else {
+                     turn_until_no_wall(RIGHT);
+                }
+               
                 startFinding(YELLOW_t);
                 goTo(STATE_FIND_YELLOW, "straight until YELLOW lane");
             } else {
@@ -334,8 +348,14 @@ void jointDemoUpdate() {
             ledDriving();
             setForward();
             if (findLaneUpdate()) { // stops on lane
-                goTo(STATE_WAIT_YELLOW, BOT1 ? "at yellow: waiting for \"" B1_WAIT_RED_FOUND "\""
-                                            : "at yellow: waiting for \"" B2_WAIT_BOT1_HOME "\"");
+                setLaneColor(BLACK_t);
+                while (!findLaneUpdate());
+                setLaneColor(targetColor);
+                // drive(60,60);
+                // delay(100);
+                
+                // goTo(STATE_WAIT_YELLOW, BOT1 ? "at yellow: waiting for \"" B1_WAIT_RED_FOUND "\""
+                                            // : "at yellow: waiting for \"" B2_WAIT_BOT1_HOME "\"");
             }
             break;
 
@@ -347,11 +367,13 @@ void jointDemoUpdate() {
                 if (BOT1) {
                     flashSignal(2, "Bot 1 ack: red lane found");
                 }
-                setLaneColor(BLACK_t);
-                while (!findLaneUpdate());
-                setLaneColor(targetColor);
-                Serial.println("our turn: turn onto yellow");
+                // setLaneColor(BLACK_t);
+                // while (!findLaneUpdate());
+                // setLaneColor(targetColor);
+                // Serial.println("our turn: turn onto yellow");
                 turn90();
+       
+
                 laneFollowStart();
                 goTo(STATE_FOLLOW_YELLOW, "following yellow to the wall");
             }
@@ -363,7 +385,11 @@ void jointDemoUpdate() {
             if (collisionUpdate()) {
                 laneFollowStop();
                 Serial.println("wall at end of yellow: turning right 90");
-                turn90();
+                 if (BOT1) {
+                    turn_until_no_wall(LEFT);
+                } else {
+                     turn_until_no_wall(RIGHT);
+                }
                 goTo(STATE_DRIVE_HOME, "straight until the wall");
             } else {
                 laneFollowUpdate();

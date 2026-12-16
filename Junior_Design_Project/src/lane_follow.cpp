@@ -7,7 +7,7 @@
 #include "lane_follow.h"
 #include "color_sense.h"
 
-
+extern Colors targetColor;
 Colors LANE_COLOR = YELLOW_t; // lane color to follow
 const int TURN_PWM = 45; // outer wheel while turning (inner wheel stops)
 
@@ -79,8 +79,16 @@ bool findLaneUpdate() {
     // }
 
     read_color();
-    bool seen = (detected_colors[0] == LANE_COLOR) &&
+    bool seen = false;
+    
+    if (LANE_COLOR == BLACK_t) {
+        seen = (detected_colors[0] != targetColor) &&
+                (detected_colors[1] != targetColor);
+    } else {
+        seen = (detected_colors[0] == LANE_COLOR) &&
                 (detected_colors[1] == LANE_COLOR);
+    }
+ 
 
     findHits = seen ? findHits + 1 : 0;
 
