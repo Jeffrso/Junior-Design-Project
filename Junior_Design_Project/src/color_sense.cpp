@@ -14,46 +14,45 @@ float d_v_values[NUM_SENSORS][NUM_COLORS] = {{0}, {0}};
 
 Colors determine_color(float rv, float gv, float bv, uint8_t sensor) {
 
-        // too little signal for anything to mean anything (black/red G is >= 0.45)
         if (gv < 0.2) {
                 return BLACK_t;
         }
+        
         float r = rv / gv;
         float b = bv / gv;
 
         if (sensor == 0) {
-                // LEFT, order matters: yellow first, then blue, then red, else black
-
-                // yellow: G 2.07-2.56 (blue 1.24, black/red <= 0.53), R/G 0.42-0.47
-                // B is deliberately not used, since it is the channel that spikes
-                if (gv > 1.65 && r >= 0.35 && r <= 0.61) {
-                        return YELLOW_t;
-                }
-                // blue: G ~1.24, B/G ~0.60 (others <= 0.27), R/G ~0.16 (black 0.28)
-                if (gv >= 0.89 && gv <= 1.65 && b >= 0.43 && r <= 0.22) {
+                // LEFT: blue B/G ~0.60, everything else <= 0.27
+                if (b >= 0.42) {
                         return BLUE_t;
                 }
-                // red: G ~0.53, R/G ~0.75 (black 0.28), B/G ~0.27 (blue 0.60)
-                if (gv < 0.89 && r >= 0.51 && b < 0.35) {
-                        return RED_t;
+                // yellow B/G ~0.10-0.16 (rises with brightness), black/red >= 0.25
+                // G > 1.8 backs this up: yellow G is 2.0-2.6, blue ~1.24, black/red ~0.5
+                else if (gv > 1.65 && r >= 0.35 && r <= 0.61) {
+                        return YELLOW_t;
                 }
-                return BLACK_t;
+                else if (r >= 0.51) {
+                        return RED_t;
+                } else {
+                        return BLACK_t;
+                }
         } else {
-                // RIGHT, same order
-
-                // yellow: G 1.44-1.91 (blue 0.88, black/red <= 0.47), R/G 0.38-0.44
-                if (gv > 1.16 && r >= 0.31 && r <= 0.49) {
-                        return YELLOW_t;
-                }
-                // blue: G ~0.88, B/G ~0.54 (others <= 0.21), R/G ~0.16 (black 0.23)
-                if (gv >= 0.67 && gv <= 1.16 && b >= 0.38 && r <= 0.20) {
+                // RIGHT: blue B/G ~0.54, everything else <= 0.21
+                if (b >= 0.38) {
                         return BLUE_t;
                 }
-                // red: G ~0.47, R/G ~0.55 (black 0.23), B/G ~0.21 (blue 0.54)
-                if (gv < 0.67 && r >= 0.39 && b < 0.30) {
-                        return RED_t;
+                // yellow B/G ~0.10-0.145, black/red >= 0.206
+                // G > 1.5 backs this up: yellow G is 1.4-1.9, blue ~0.88, black/red ~0.46
+                // orig is 1.5 and 0.18
+                else if (gv > 1.16 && r >= 0.31 && r <= 0.49) {
+                        return YELLOW_t;
                 }
-                return BLACK_t;
+                // orig is 0.42
+                else if (r >= 0.35) {
+                        return RED_t;
+                } else {
+                        return BLACK_t;
+                }
         }
 }
 

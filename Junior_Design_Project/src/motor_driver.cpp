@@ -1,6 +1,10 @@
 #include "motor_driver.h"
 #include "distance.h"
+#include "color_sense.h"
 
+
+extern Colors targetColor;
+extern bool findLaneUpdate();
 const bool MOTOR_TEST_MODE = false;
 
 const uint8_t LEFT_MOTOR = 0;
@@ -103,6 +107,28 @@ void turn_until_no_wall(Directions dir){
 
     turn_for_time(dir, 600, DEFAULT_TURN_PWM);
     // drive_stop();
+}
+
+void turn_until_color(Directions dir) {
+    read_color();
+        bool seen = (detected_colors[0] == targetColor) ||
+            (detected_colors[1] == targetColor);
+
+    while(!seen) {
+         if(dir == RIGHT){
+            drive_forward(1, DEFAULT_TURN_PWM);
+            drive_reverse(0, DEFAULT_TURN_PWM);
+        } else {
+            drive_forward(0, DEFAULT_TURN_PWM);
+            drive_reverse(1, DEFAULT_TURN_PWM);
+        }
+        read_color();
+
+        seen = (detected_colors[0] == targetColor) ||
+            (detected_colors[1] == targetColor);
+    }
+    drive(0,0);
+    // turn_for_time(dir, 600, DEFAULT_TURN_PWM);
 }
 
 void turn180deg(Directions dir) {

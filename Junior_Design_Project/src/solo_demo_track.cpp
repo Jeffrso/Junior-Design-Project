@@ -87,7 +87,7 @@ void updateLaneStateThing() {
                 drive_stop();
                 delay(50);
                 // new funcs
-                if (bot1) {
+                if (!bot1) {
                     turn180deg(RIGHT);
                 } else {
                     turn180deg(LEFT);
@@ -108,10 +108,10 @@ void updateLaneStateThing() {
                 setLaneColor(BLACK_t);
                 while (!findLaneUpdate());
                 setLaneColor(targetColor);
-                if(bot1) {
-                    turn90deg(LEFT);
+                if(!bot1) {
+                    turn_until_color(LEFT);
                 } else {
-                    turn90deg(RIGHT);
+                    turn_until_color(RIGHT);
                 }
                 currentState = STATE_LANE_FOLLOW;
             
@@ -126,14 +126,14 @@ void updateLaneStateThing() {
                 laneFollowStop();
                     // idk turn here or wiggle smthn?????????
                     if (targetColor != YELLOW_t) {
-                        if(bot1) {
+                        if(!bot1) {
                             turn_until_no_wall(LEFT);
                         } else {
                             turn_until_no_wall(RIGHT);
                         }
                         startFinding(YELLOW_t);
                     } else {
-                        if(bot1) {
+                        if(!bot1) {
                             turn_until_no_wall(LEFT);
                         } else {
                             turn_until_no_wall(RIGHT);

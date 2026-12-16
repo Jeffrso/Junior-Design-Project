@@ -41,3 +41,4 @@ void turn_until_no_wall(Directions dir);
 void turnOnYellow(Directions dir);
 void turn180butLess(Directions dir);
 void turnTinyAgain(Directions dir);
+void turn_until_color(Directions dir);

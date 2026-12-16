@@ -9,7 +9,7 @@
 
 extern Colors targetColor;
 Colors LANE_COLOR = YELLOW_t; // lane color to follow
-const int TURN_PWM = 45; // outer wheel while turning (inner wheel stops)
+const int TURN_PWM = DRIVE_PWM - 20; // outer wheel while turning (inner wheel stops)
 
 static bool running = false;
 static int findHits = 0;
