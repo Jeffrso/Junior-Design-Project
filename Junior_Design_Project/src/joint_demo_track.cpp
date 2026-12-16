@@ -354,8 +354,8 @@ void jointDemoUpdate() {
                 // drive(60,60);
                 // delay(100);
                 
-                // goTo(STATE_WAIT_YELLOW, BOT1 ? "at yellow: waiting for \"" B1_WAIT_RED_FOUND "\""
-                                            // : "at yellow: waiting for \"" B2_WAIT_BOT1_HOME "\"");
+                goTo(STATE_WAIT_YELLOW, BOT1 ? "at yellow: waiting for \"" B1_WAIT_RED_FOUND "\""
+                                            : "at yellow: waiting for \"" B2_WAIT_BOT1_HOME "\"");
             }
             break;
 

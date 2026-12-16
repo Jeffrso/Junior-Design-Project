@@ -40,7 +40,7 @@ void loop() {
   // laneFollowUpdate();
 
   //code for solo demo tracking
-  updateLaneStateThing();
+  // updateLaneStateThing();
 
 
   // drive(DRIVE_PWM, DRIVE_PWM);
@@ -56,5 +56,5 @@ void loop() {
 
 
   //team demo code
-  // jointDemoUpdate();
+  jointDemoUpdate();
 }
