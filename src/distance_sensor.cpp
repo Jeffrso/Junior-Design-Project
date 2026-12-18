@@ -1,4 +1,4 @@
-  #include "distance.h"
+#include "distance_sensor.h"
 
 const int THRESHOLD_MV = 25; // threshold to surpass
 //const int PAIRS = 8; // on/off pairs per reading (16 ms, averages out light flicker)

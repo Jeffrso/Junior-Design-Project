@@ -4,9 +4,9 @@
 #include <driver/rmt.h>
 #include "esp32_secrets.h"
 #include "motor_driver.h"
-#include "distance.h"
+#include "distance_sensor.h"
 #include "lane_follow.h"
-#include "color_sense.h"
+#include "color_sensor.h"
 #include "joint_demo_track.h"
 
 extern void setLaneColor(Colors c); // lane_follow.cpp
