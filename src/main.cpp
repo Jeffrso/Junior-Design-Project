@@ -1,9 +1,9 @@
 #include <Arduino.h>
 
 #include "web.h"
-#include "distance.h"
+#include "distance_sensor.h"
 #include "battery.h"
-#include "color_sense.h"
+#include "color_sensor.h"
 #include "battery.h"
 #include "lane_follow.h"
 #include "solo_demo_track.h"

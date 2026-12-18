@@ -1,4 +1,4 @@
-#include "color_sense.h"
+#include "color_sensor.h"
 
 const uint8_t COLOR_PINS[2] = {7, 9}; 
 const uint8_t LED_PINS[2][3] = { 

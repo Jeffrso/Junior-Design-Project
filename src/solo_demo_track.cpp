@@ -1,6 +1,6 @@
 #include <Arduino.h>
-#include "distance.h"
-#include "color_sense.h"
+#include "distance_sensor.h"
+#include "color_sensor.h"
 #include "motor_driver.h"
 #include "lane_follow.h"
 #include "solo_demo_track.h"

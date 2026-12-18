@@ -1,6 +1,6 @@
 #include "motor_driver.h"
-#include "distance.h"
-#include "color_sense.h"
+#include "distance_sensor.h"
+#include "color_sensor.h"
 
 #define FORWARD 10 // motor 0 = M1
 #define REVERSE 11 // motor 0
