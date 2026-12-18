@@ -44,8 +44,8 @@ PlatformIO is used to manage the build and upload process for the ESP32-S3 board
 4. Click on the "Upload" button to compile and upload the code to the ESP32-S3 board.
 
 ## Robot Functionality and Usage
-1. Plug one female to female wire into pin 46 (pin on top of M1_A on the pcb)
-2. Run Bot 1 code by plugging in the other end of the wire into pin 47 (M1_A on the PCB) and for Bot 2 plug into pin 48 (M1_B on the PCB)
+1. Plug one female to female wire into pin 46
+2. Run Bot 1 code by plugging in the other end of the wire into pin 47 and for Bot 2 plug into pin 48
 3. Upload either the solo or joint code to the robots (Note: Must reupload to switch between joint and solo code)
 
 # Teammates
