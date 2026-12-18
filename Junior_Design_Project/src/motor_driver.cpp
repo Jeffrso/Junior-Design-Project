@@ -46,16 +46,11 @@ static void pwmSetup(uint8_t pin, uint8_t channel) {
  * returns: 
  */
 void motorSetup() {
-    // pwmSetup(FORWARD, CH_FORWARD);
-    // pwmSetup(REVERSE, CH_REVERSE);
-    // pwmSetup(FORWARD_2, CH_FORWARD_2);
-    // pwmSetup(REVERSE_2, CH_REVERSE_2);
+    pwmSetup(FORWARD, CH_FORWARD);
+    pwmSetup(REVERSE, CH_REVERSE);
+    pwmSetup(FORWARD_2, CH_FORWARD_2);
+    pwmSetup(REVERSE_2, CH_REVERSE_2);
 
-    //test these later
-    pinMode(FORWARD, OUTPUT);
-    pinMode(REVERSE, OUTPUT);
-    pinMode(FORWARD_2, OUTPUT);
-    pinMode(REVERSE_2, OUTPUT);
 }
 
 /*
@@ -66,16 +61,11 @@ void motorSetup() {
  */
 void drive_forward(uint8_t motor, int pwm) {
     if (motor == 0) {
-        // ledcWrite(CH_REVERSE, 0);
-        // ledcWrite(CH_FORWARD, pwm);
-        digitalWrite(REVERSE, 0);
-        analogWrite(FORWARD, pwm);
+        ledcWrite(CH_REVERSE, 0);
+        ledcWrite(CH_FORWARD, pwm);
     } else {
-        // ledcWrite(CH_REVERSE_2, 0);
-        // ledcWrite(CH_FORWARD_2, pwm);
-
-        digitalWrite(REVERSE_2, 0);
-        analogWrite(FORWARD_2, pwm);
+        ledcWrite(CH_REVERSE_2, 0);
+        ledcWrite(CH_FORWARD_2, pwm);
     }
 }
 
@@ -87,16 +77,13 @@ void drive_forward(uint8_t motor, int pwm) {
  */
 void drive_reverse(uint8_t motor, int pwm) {
     if (motor == 0) {
-        // ledcWrite(CH_FORWARD, 0);
-        // ledcWrite(CH_REVERSE, pwm);
-          analogWrite(REVERSE, pwm);
-        digitalWrite(FORWARD, 0);
+        ledcWrite(CH_FORWARD, 0);
+        ledcWrite(CH_REVERSE, pwm);
+          // analogWrite(REVERSE, pwm);
+        // analogWrite(FORWARD, 0);
     } else {
-        // ledcWrite(CH_FORWARD_2, 0);
-        // ledcWrite(CH_REVERSE_2, pwm);
-
-        analogWrite(REVERSE_2, pwm);
-        digitalWrite(FORWARD_2, 0);
+        ledcWrite(CH_FORWARD_2, 0);
+        ledcWrite(CH_REVERSE_2, pwm);
     }
 }
 
@@ -125,8 +112,8 @@ static void setMotor(uint8_t motor, int pwm) {
  * returns: 
  */
 void drive(int left, int right) {
-    setMotor(LEFT_MOTOR, left);
-    setMotor(RIGHT_MOTOR, right);
+    setMotor(LEFT_MOTOR, (int)(left));
+    setMotor(RIGHT_MOTOR, (int)(right));
 }
 
 
@@ -200,11 +187,9 @@ void turn_until_color(Directions dir) {
          if(dir == RIGHT){
             drive_forward(1, DEFAULT_TURN_PWM);
             drive_reverse(0, DEFAULT_TURN_PWM);
-            // drive(-DEFAULT_TURN_PWM, DEFAULT_TURN_PWM);
         } else {
             drive_forward(0, DEFAULT_TURN_PWM);
             drive_reverse(1, DEFAULT_TURN_PWM);
-            // drive(DEFAULT_TURN_PWM, -DEFAULT_TURN_PWM);
         }
         read_color();
 

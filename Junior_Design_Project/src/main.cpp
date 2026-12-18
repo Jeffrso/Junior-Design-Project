@@ -38,12 +38,12 @@ void setup() {
 void loop() {
 
   //code for solo demo tracking
-  soloDemoUpdate();
+  // soloDemoUpdate();
   // drive(100, 0);
   // delay(5000);
   // drive(0, 0);
   // delay(5000);
 
   //team demo code
-  // jointDemoUpdate();
+  jointDemoUpdate();
 }
