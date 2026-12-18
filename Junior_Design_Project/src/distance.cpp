@@ -1,6 +1,6 @@
-#include "distance.h"
+  #include "distance.h"
 
-const int THRESHOLD_MV = 20; // threshold to surpass
+const int THRESHOLD_MV = 25; // threshold to surpass
 //const int PAIRS = 8; // on/off pairs per reading (16 ms, averages out light flicker)
 const int SETTLE_US = 1000; // let photodiode settle after switching LEDs
 
@@ -11,28 +11,25 @@ static bool obstacle = false;
 static int currentPeakMv = 0; //collect avg of reading when leds are high
 static int Avg_Samples = 15; //amount of samples to avg
 
+
+/*
+ * name: setLeds
+ * purpose: Turn on or off both ir LEDs in sequence
+ * arguments: HIGH(1) to turn the LEDS on and LOW(0) to turn it off
+ * returns: None
+ */
 static void setLeds(uint8_t level) {
   digitalWrite(IR_LED_PIN, level);
   digitalWrite(IR_LED_PIN_2, level);
 }
 
-// One reading: average of (LEDs on - LEDs off)
-// static int readReflection() {
-//   long diffSum = 0, offSum = 0;
-//   for (int i = 0; i < PAIRS; i++) {
-//     setLeds(HIGH);
-//     delayMicroseconds(SETTLE_US);
-//     int on = analogReadMilliVolts(IR_SENSE_PIN);
-//     setLeds(LOW);
-//     delayMicroseconds(SETTLE_US);
-//     int off = analogReadMilliVolts(IR_SENSE_PIN);
-//     diffSum += on - off;
-//     offSum += off;
-//   }
-//   roomMv = offSum / PAIRS;
-//   return diffSum / PAIRS;
-// }
 
+/*
+ * name: maxVoltage
+ * purpose: Read in the sensor voltage
+ * arguments: None
+ * returns: The voltage read from the sensor in milivolts
+ */
 static int maxVoltage() {
   setLeds(HIGH);
   delayMicroseconds(SETTLE_US);
@@ -42,6 +39,12 @@ static int maxVoltage() {
   return max;
 }
 
+/*
+ * name: getAveragedPeak  
+ * purpose: 
+ * arguments:
+ * returns: 
+ */
 static int getAveragedPeak(){
   long sum = 0;
   for (int i = 0; i < Avg_Samples; i++) {
@@ -59,6 +62,12 @@ static int getAveragedPeak(){
 // else statment should be fine, we might want to change the 2 to a larger number at some point
 // also can try dropping the settle amount so that our reads dont update so slowely
 
+/*
+ * name:   
+ * purpose: 
+ * arguments:
+ * returns: 
+ */
 bool collisionUpdate() {
   currentPeakMv = getAveragedPeak();
   if (currentPeakMv > (baselineMv + THRESHOLD_MV)) {
@@ -70,6 +79,13 @@ bool collisionUpdate() {
   return obstacle;
 }
 
+
+/*
+ * name:   
+ * purpose: 
+ * arguments:
+ * returns: 
+ */
 void irSensorSetup() {
   pinMode(IR_LED_PIN, OUTPUT);
   pinMode(IR_LED_PIN_2, OUTPUT);
@@ -78,9 +94,10 @@ void irSensorSetup() {
   long sum = 0; // baseline
   long currV = 0;
 
+  //calibrate sensors to ambient light
   for (int i = 0; i < 10; i++) {
     currV = maxVoltage();
-    sum += maxVoltage();
+    sum += currV;
     Serial.printf("Sample %d: %4d mV\n", i + 1, currV);
   }
   baselineMv = sum / 10;
@@ -88,20 +105,24 @@ void irSensorSetup() {
   delay(50);
 }
 
-// bool collisionUpdate() {
-//   signalMv = readReflection() - baselineMv;
-//   if (signalMv > THRESHOLD_MV + baselineMv) {
-//     obstacle = true;
-//   } else if (signalMv < THRESHOLD_MV / 2) {
-//     obstacle = false; // clears a bit farther out, so it doesn't flicker at the edge
-//   }
-//   return obstacle;
-// }
 
+/*
+ * name:   
+ * purpose: 
+ * arguments:
+ * returns: 
+ */
 bool obstacleAhead() {
   return obstacle;
 }
 
+
+/*
+ * name:   
+ * purpose: 
+ * arguments:
+ * returns: 
+ */
 void collisionTestLoop() {
   collisionUpdate();
 

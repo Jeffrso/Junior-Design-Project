@@ -1,24 +1,30 @@
-#ifndef WEB_H
-#define WEB_H
-
+#pragma once
 #include "esp32_secrets.h"
 #include <WebSockets.h>
 #include <WebSocketsClient.h>
 
-void webSocketEvent(WStype_t type,uint8_t* payload,size_t length);
-void webSocket_ini();
-void webSocket_send_message(char *message);
-String get_message();
-void webSocket_loop();
-int webSocket_get_command(); // 1-7 once per command from server, 0 = none
-bool webSocket_send_state(int state); // posts "BITBANGER123:STATE:<state>", false if not logged in
+// Class server
+#define CLASS_SERVER_IP "10.5.9.24"
+const uint16_t CLASS_SERVER_PORT = 80;
+#define CLIENT_ID "BITBANGER123" // first message to server
 
-int webSocket_get_move(); // 0-6 once per MOVE command from server, -1 = none
-bool webSocket_send_move(int move); // posts "BITBANGER123:MOVE:<move>", false if not logged in
 
-// Partner demo (Bot 2)
-bool webSocket_got_partner_move(); // true once each time Bot 1's "BITBANGER:MOVE:1" arrives
-bool webSocket_send_text(const char* text); // posts text as-is (e.g. "DJKP1"), false if not logged in
-bool webSocket_is_authenticated(); // true once the server accepted our client ID
+// MESSAGES
+// Nav #1: BOT 2
+#define B2_WAIT_BLUE_FOUND "BITBANGER:blue lane found" // they post (on blue) -> we start
+#define B2_SEND_RED_FOUND "DJKP5" // we post (on red) -> they take yellow
+#define B2_WAIT_BOT1_HOME "BITBANGER:bot returned" // they post (home) -> we take yellow
+#define B2_SEND_HOME "DJKP8" // we post (home)
 
-#endif
+// Nav #2: BOT 1
+#define B1_SEND_BLUE_FOUND "DJKP1" // we post (on blue) -> they start
+#define B1_WAIT_RED_FOUND "BITBANGER:red lane found" // they post (on red) -> we flash (ack), take yellow
+#define B1_SEND_HOME "DJKP4" // we post (home)
+#define B1_WAIT_BOT2_HOME "BITBANGER:bot2 returned" // they post (home) -> we flash (ack), done
+
+
+
+void onServerEvent(WStype_t type, uint8_t* payload, size_t length);
+void wsConnect();
+void wsSend(const char* msg);
+bool wsReceive(const char* msg = nullptr);

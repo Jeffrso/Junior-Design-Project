@@ -1,34 +1,24 @@
 #pragma once
 
-// true = run joint demo
-const bool JOINT_MODE = true;
-
-const bool SOLO_TEST = false;
-
-
+#include "web.h"
+// 1 = starts lower left (blue lane), 2 = starts upper left (red lane)
 
 // Class server
-#define CLASS_SERVER_IP "10.5.9.24"
-const uint16_t CLASS_SERVER_PORT = 80;
-#define CLIENT_ID "BITBANGER123" // first message to server
+// #define CLASS_SERVER_IP "10.5.9.24"
+// const uint16_t CLASS_SERVER_PORT = 80;
+// #define CLIENT_ID "BITBANGER123" // first message to server
 
-// MESSAGES
-// Nav #1: BOT 2
-#define B2_WAIT_BLUE_FOUND "BITBANGER:blue lane found" // they post (on blue) -> we start
-#define B2_SEND_RED_FOUND "DJKP5" // we post (on red) -> they take yellow
-#define B2_WAIT_BOT1_HOME "BITBANGER:bot returned" // they post (home) -> we take yellow
-#define B2_SEND_HOME "DJKP8" // we post (home)
+// // MESSAGES
+// // Nav #1: BOT 2
+// #define B2_WAIT_BLUE_FOUND "BITBANGER:blue lane found" // they post (on blue) -> we start
+// #define B2_SEND_RED_FOUND "DJKP5" // we post (on red) -> they take yellow
+// #define B2_WAIT_BOT1_HOME "BITBANGER:bot returned" // they post (home) -> we take yellow
+// #define B2_SEND_HOME "DJKP8" // we post (home)
 
-// Nav #2: BOT 1
-#define B1_SEND_BLUE_FOUND "DJKP1" // we post (on blue) -> they start
-#define B1_WAIT_RED_FOUND "BITBANGER:red lane found" // they post (on red) -> we flash (ack), take yellow
-#define B1_SEND_HOME "DJKP4" // we post (home)
-#define B1_WAIT_BOT2_HOME "BITBANGER:bot2 returned" // they post (home) -> we flash (ack), done
-
-// #define B1_SEND_BLUE_FOUND "BITBANGER:blue lane found" // we post (on blue) -> they start
-// #define B1_WAIT_RED_FOUND "DJKP5" // they post (on red) -> we flash (ack), take yellow
-// #define B1_SEND_HOME "BITBANGER:bot returned" // we post (home)
-// #define B1_WAIT_BOT2_HOME "DJKP8" // they post (home) -> we flash (ack), done
-
+// // Nav #2: BOT 1
+// #define B1_SEND_BLUE_FOUND "DJKP1" // we post (on blue) -> they start
+// #define B1_WAIT_RED_FOUND "BITBANGER:red lane found" // they post (on red) -> we flash (ack), take yellow
+// #define B1_SEND_HOME "DJKP4" // we post (home)
+// #define B1_WAIT_BOT2_HOME "BITBANGER:bot2 returned" // they post (home) -> we flash (ack), done
 
 void jointDemoUpdate(); // call every pass through loop()

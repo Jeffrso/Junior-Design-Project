@@ -1,191 +1,132 @@
 #include "web.h"
-#include "team_states.h"
 
 // Network Configuration
 // Update to tufts_eecs and network password
 const char* WIFI_SSID = SECRET_SSID;
 const char* WIFI_PASSWORD = SECRET_PASS;
 
-const char* SERVER_IP = "10.5.9.24"; // IP of server ESP32
-const uint16_t SERVER_PORT = 80;
-const char* SERVER_PATH = "/ws";
-
-const char* CLIENT_ID = "BITBANGER123";
 String message= "";
-
-WebSocketsClient webSocket;
+static WebSocketsClient ws;
+static bool loggedIn = false;
 
 bool authenticated = false;
 unsigned long lastSendTime = 0;
-int commandedState = 0; // 1-7 when server sends us a command, 0 = none
-int commandedMove = -1; // 0-6 when server sends us a MOVE command, -1 = none
+static const char* WATCH[] = {B2_WAIT_BLUE_FOUND, B2_WAIT_BOT1_HOME, B1_WAIT_RED_FOUND, B1_WAIT_BOT2_HOME};
+static const int NUM_WATCH = sizeof(WATCH) / sizeof(WATCH[0]);
+static bool seen[NUM_WATCH] = {false};
 
-static const char* PARTNER_MOVE_CMD = "BITBANGER:MOVE:1"; // partner Bot 1 sends this to make us drive
-static bool partnerMove = false; // set when PARTNER_MOVE_CMD arrives, cleared by webSocket_got_partner_move()
 
-void webSocketEvent( WStype_t type, uint8_t* payload, 
-                    size_t length) 
-  {
+/*
+ * name:   
+ * purpose: 
+ * arguments:
+ * returns: 
+ */
+// Called by ws.loop() (inside wsReceive) for everything the server does
+void onServerEvent(WStype_t type, uint8_t* payload, size_t length) {
+    switch (type) {
+        case WStype_CONNECTED:
+            Serial.println("connected to server, logging in as " CLIENT_ID);
+            ws.sendTXT(CLIENT_ID); // first message must be an approved ID
+            break;
 
-  switch (type) {
-    case WStype_CONNECTED:
-      Serial.println("Connected to WebSocket server");
-
-      // First message must be an approved ID
-      webSocket.sendTXT(CLIENT_ID);
-      break;
-
-    case WStype_TEXT: {
-      message = "";
-
-      for (size_t i = 0; i < length; i++) {
-        message += (char)payload[i];
-      }
-
-      Serial.print("Received: ");
-      Serial.println(message);
-
-      if (message.indexOf("\"authenticated\"") >= 0 &&
-          message.indexOf("\"ok\"") >= 0) {
-        authenticated = true;
-        Serial.println("Client authenticated");
-      }
-
-      if (message.indexOf("\"error\"") >= 0) {
-        authenticated = false;
-        Serial.println("Authentication failed");
-      }
-
-      // Command = "BITBANGER123:STATE:n" (n = 1-7) anywhere in server's message.
-      // Other teams' web traffic don't have our ID, so it's ignored.
-      String cmd = String(CLIENT_ID) + ":STATE:";
-      int at = message.indexOf(cmd);
-      if (at >= 0) {
-        char n = message.charAt(at + cmd.length());
-        if (n >= '1' && n <= '7') {
-          commandedState = n - '0';
+        case WStype_TEXT: {
+            String m = "";
+            for (size_t i = 0; i < length; i++) {
+                m += (char)payload[i];
+            }
+            Serial.printf("received: %s\n", m.c_str());
+            if (m.indexOf("\"authenticated\"") >= 0 && m.indexOf("\"ok\"") >= 0) {
+                loggedIn = true;
+                Serial.println("logged in");
+            }
+            if (m.indexOf("\"error\"") >= 0) {
+                loggedIn = false;
+                Serial.println("server said error (ID not approved?)");
+            }
+            for (int i = 0; i < NUM_WATCH; i++) {
+                if (!seen[i] && m.indexOf(WATCH[i]) >= 0) {
+                    seen[i] = true;
+                    Serial.printf(">>> got \"%s\"\n", WATCH[i]);
+                }
+            }
+            break;
         }
-      }
 
-      // Motion command = "BITBANGER123:MOVE:m" (m = 0-6), for motion_states.cpp
-      String moveCmd = "BITBANGER123:MOVE:";
-      int moveAt = message.indexOf(moveCmd);
-      if (moveAt >= 0) {
-        char m = message.charAt(moveAt + moveCmd.length());
-        if (m >= '0' && m <= '6') {
-          commandedMove = m - '0';
-        }
-      }
+        case WStype_DISCONNECTED:
+            loggedIn = false;
+            Serial.println("disconnected from server (retries every 5 s)");
+            break;
 
-      // Partner Bot 1 tells us to drive: "BITBANGER:MOVE:1" anywhere in server's message
-      if (message.indexOf(PARTNER_MOVE_CMD) >= 0) {
-        partnerMove = true;
-      }
-
-      break;
+        default:
+            break;
     }
-
-    case WStype_DISCONNECTED:
-      authenticated = false;
-      Serial.println("Disconnected");
-      break;
-
-    case WStype_ERROR:
-      Serial.println("WebSocket error");
-      break;
-
-    default:
-      break;
-  }
 }
 
-void webSocket_ini() {
-    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-
+/*
+ * name:   
+ * purpose: 
+ * arguments:
+ * returns: 
+ */
+// 1) Connect to WiFi + server and log in. Waits until logged in.
+void wsConnect() {
+    Serial.print("connecting to WiFi " SECRET_SSID);
+    WiFi.begin(SECRET_SSID, SECRET_PASS);
     while (WiFi.status() != WL_CONNECTED) {
-            delay(500);
-            Serial.print(".");
+        delay(500);
+        Serial.print(".");
     }
+    Serial.print("\nWiFi connected, robot IP ");
+    Serial.println(WiFi.localIP());
 
-    Serial.println();
-    Serial.println("Wi-Fi connected");
+    Serial.println("connecting to class server " CLASS_SERVER_IP);
+    ws.begin(CLASS_SERVER_IP, CLASS_SERVER_PORT, "/ws");
+    ws.onEvent(onServerEvent);
+    ws.setReconnectInterval(5000);
+    ws.enableHeartbeat(15000, 3000, 2);
 
-    webSocket.begin(SERVER_IP, SERVER_PORT, SERVER_PATH);
-
-    webSocket.onEvent(webSocketEvent);
-    webSocket.setReconnectInterval(5000);
-    webSocket.enableHeartbeat(15000, 3000, 2);
+    while (!loggedIn) {
+        ws.loop();
+        delay(10);
+    }
 }
 
-void webSocket_send_message(char *message) {
-        webSocket.loop();
-        if (authenticated && millis() - lastSendTime >= 5000) 
-        {
-          lastSendTime = millis();
-          // what do you want to send?
-          webSocket.sendTXT(message);
+/*
+ * name:   
+ * purpose: 
+ * arguments:
+ * returns: 
+ */
+// 2) Post msg to server (keeps retrying until it goes through)
+void wsSend(const char* msg) {
+    while (!(loggedIn && ws.sendTXT(msg))) {
+        ws.loop();
+        delay(10);
+    }
+    Serial.printf("sent \"%s\"\n", msg);
+}
+
+
+/*
+ * name:   
+ * purpose: 
+ * arguments:
+ * returns: 
+ */
+// 3) Read new messages from server. Call often (every loop).
+//    Returns true once msg has arrived.
+bool wsReceive(const char* msg) {
+    ws.loop();
+    if (msg == nullptr) {
+        return false;
+    }
+    for (int i = 0; i < NUM_WATCH; i++) {
+        if (strcmp(WATCH[i], msg) == 0) {
+            return seen[i];
         }
-}
-
-String get_message()
-{
-  return message;
-}
-
-// Call every pass through loop() so messages come in right away
-void webSocket_loop() {
-  webSocket.loop();
-}
-
-// 1-7 once for each command from server, 0 if there's no new one
-int webSocket_get_command() {
-  int n = commandedState;
-  commandedState = 0;
-  return n;
-}
-
-// Post a "go to state n" command to server, e.g. "BITBANGER123:STATE:5"
-bool webSocket_send_state(int state) {
-  if (!authenticated) {
+    }
+    Serial.printf("RECEIVED %s\n", msg);
     return false;
-  }
-  String cmd = String(CLIENT_ID) + ":STATE:" + state;
-  webSocket.sendTXT(cmd);
-  return true;
 }
 
-// 0-6 once for each MOVE command from server, -1 if there's no new one
-int webSocket_get_move() {
-  int m = commandedMove;
-  commandedMove = -1;
-  return m;
-}
-
-// Post a "do motion m" command to server, e.g. "BITBANGER123:MOVE:1"
-bool webSocket_send_move(int move) {
-  if (!authenticated) {
-    return false;
-  }
-  String cmd = String(CLIENT_ID) + ":MOVE:" + move;
-  webSocket.sendTXT(cmd);
-  return true;
-}
-
-// true once each time partner Bot 1's "BITBANGER:MOVE:1" arrives
-bool webSocket_got_partner_move() {
-  bool got = partnerMove;
-  partnerMove = false;
-  return got;
-}
-
-// Post text exactly as given ("DJKP1" for partner Bot 1), false if not logged in
-bool webSocket_send_text(const char* text) {
-  if (!authenticated) {
-    return false;
-  }
-  return webSocket.sendTXT(text);
-}
-
-bool webSocket_is_authenticated() {
-  return authenticated;
-}

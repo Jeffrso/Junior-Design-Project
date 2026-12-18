@@ -1,7 +1,7 @@
-#include "distance.h"
 #include <Arduino.h>
-#include "motor_driver.h"
+#include "distance.h"
 #include "color_sense.h"
+#include "motor_driver.h"
 #include "lane_follow.h"
 #include "solo_demo_track.h"
 
@@ -13,17 +13,22 @@ typedef enum {
     STATE_DRIVE_WALL_TURN,  // 3
     STATE_FIND_LANE,        // 4
     STATE_LANE_FOLLOW,      // 5
-    STATE_RETURN_HOME      // 6
+    STATE_RETURN_HOME       // 6
 } RobotState;
 
 
 RobotState currentState = STATE_INITIALIZE;
-unsigned long stateStartMs = 0; // when we entered current stateobotState currentStat
+unsigned long stateStartMs = 0; 
 Colors targetColor = RED_t;
 bool bot1 = true;
 
-
-void determine_bot() {
+/*
+ * name:   
+ * purpose: 
+ * arguments:
+ * returns: 
+ */
+static void determine_bot() {
     pinMode(46, INPUT);
     pinMode(47, OUTPUT);
     pinMode(48, OUTPUT);
@@ -38,6 +43,13 @@ void determine_bot() {
     }
 }
 
+
+/*
+ * name:   
+ * purpose: 
+ * arguments:
+ * returns: 
+ */
 void startSelect() {
     if(bot1) {
         targetColor = RED_t;
@@ -46,6 +58,13 @@ void startSelect() {
     }
 }
 
+
+/*
+ * name:   
+ * purpose: 
+ * arguments:
+ * returns: 
+ */
 void startFinding(Colors color) {
     targetColor = color;
     setLaneColor(color);
@@ -53,58 +72,73 @@ void startFinding(Colors color) {
     currentState = STATE_FIND_LANE;
 }
 
+
+/*
+ * name:   
+ * purpose: 
+ * arguments:
+ * returns: 
+ */
 unsigned long timeInState() {
     return millis() - stateStartMs;   // safe across millis() rollover
 }
 
 
-static void setFoward(int pwm) {
-    drive(pwm, pwm);
+/*
+ * name:   
+ * purpose: 
+ * arguments:
+ * returns: 
+ */
+static void setFoward() {
+    drive(DRIVE_PWM, DRIVE_PWM);
 }
 
 
-void updateLaneStateThing() {
-    // debug_color_print();
+/*
+ * name:   
+ * purpose: 
+ * arguments:
+ * returns: 
+ */
+void soloDemoUpdate() {
     switch (currentState) {
         case STATE_INITIALIZE: 
-        determine_bot();  
-        startSelect();
-        delay(1000);
-        currentState = STATE_DRIVE_WALL_TURN;
 
-        break;
-        case STATE_IDLE:    
-        drive_stop();
-        
-        break;
+            determine_bot();  
+            startSelect();
+            delay(1000);
+            currentState = STATE_DRIVE_WALL_TURN;
+            break;
+
+        case STATE_IDLE:  
+
+            drive_stop();
+            Serial.println("STOP");
+            break;
 
         case STATE_DRIVE_WALL_TURN: 
-            // Serial.println("State: Drive wall turn"); 
-            // drive straight into obstacle and then stop
-            setFoward(DRIVE_PWM);  
+
+            setFoward();  
 
             if (collisionUpdate()) {
                 drive_stop();
                 delay(50);
-                // new funcs
+
                 if (!bot1) {
                     turn180deg(RIGHT);
                 } else {
                     turn180deg(LEFT);
                 }
-                // this is new for target color
                 startFinding(targetColor);
 
             }
-        
-        break;
+            break;
 
         case STATE_FIND_LANE: 
        
-            setFoward(DRIVE_PWM); 
+            setFoward(); 
             if (findLaneUpdate()) {
-                // maybe we should turn a little here too just to start off straight on lane
-                    // runs once
                 setLaneColor(BLACK_t);
                 while (!findLaneUpdate());
                 setLaneColor(targetColor);
@@ -114,9 +148,8 @@ void updateLaneStateThing() {
                     turn_until_color(RIGHT);
                 }
                 currentState = STATE_LANE_FOLLOW;
-            
             }
-        break;
+            break;
         
         case STATE_LANE_FOLLOW: 
             
@@ -124,43 +157,37 @@ void updateLaneStateThing() {
 
             if (collisionUpdate()) {
                 laneFollowStop();
-                    // idk turn here or wiggle smthn?????????
-                    if (targetColor != YELLOW_t) {
-                        if(!bot1) {
-                            turn_until_no_wall(LEFT);
-                        } else {
-                            turn_until_no_wall(RIGHT);
-                        }
-                        startFinding(YELLOW_t);
+            
+                if (targetColor != YELLOW_t) {
+                    if(!bot1) {
+                        turn_until_no_wall(LEFT);
                     } else {
-                        if(!bot1) {
-                            turn_until_no_wall(LEFT);
-                        } else {
-                            turn_until_no_wall(RIGHT);
-                        }
-                        currentState = STATE_RETURN_HOME;
+                        turn_until_no_wall(RIGHT);
                     }
+                    startFinding(YELLOW_t);
                 } else {
-                    laneFollowUpdate();
+                    if(!bot1) {
+                        turn_until_no_wall(LEFT);
+                    } else {
+                        turn_until_no_wall(RIGHT);
+                    }
+                    currentState = STATE_RETURN_HOME;
                 }
-
-        break;
+            } else {
+                laneFollowUpdate();
+            }
+            break;
 
         case STATE_RETURN_HOME:   
-        // 90 degre turn but also idk how to like fix if we ended at an 
-        // angle we would need a diff turn amount????
-        // maybe we can turn until there is no more object
 
-
-        
-            // Serial.println("Go home");
-            setFoward(DRIVE_PWM);
+            setFoward();
             if (collisionUpdate()) {
+                Serial.println("Going to IDLE");
                 currentState = STATE_IDLE;
             }
-        
-        break;
+            break;
+
         default:                    
-        break;
+            break;
     }
 }

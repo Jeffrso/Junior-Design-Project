@@ -2,14 +2,6 @@
 #pragma once
 #include <Arduino.h>
 
-#define FORWARD 10 // motor 0 = M1
-#define REVERSE 11 // motor 0
-#define FORWARD_2 12 // motor 1 = M2
-#define REVERSE_2 13 // motor 1
-
-// true = motor bench test (no WiFi / no state machine, both motors forward at 200)
-extern const bool MOTOR_TEST_MODE;
-
 // Calibration Related Things
 extern const uint8_t LEFT_MOTOR; // SWAP IF TURNS GO WRONG WAY
 extern const uint8_t RIGHT_MOTOR;

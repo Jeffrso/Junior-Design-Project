@@ -5,7 +5,6 @@ static void setStop();
 void startFinding(Colors color);
 unsigned long timeInState();
 extern void setLaneColor(Colors c);
-void updateLaneStateThing();
+void soloDemoUpdate();
 static void setFoward();
-static void turn180deg();
 void startSelect();

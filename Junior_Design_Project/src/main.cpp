@@ -9,7 +9,13 @@
 #include "solo_demo_track.h"
 #include "joint_demo_track.h"
 
-//Note: Comment out all prints before running actual demos and test
+
+/*
+ * name:   
+ * purpose: 
+ * arguments:
+ * returns: 
+ */
 void init_robot() {
   motorSetup();
   init_color_sensor();
@@ -20,7 +26,7 @@ void init_robot() {
 void setup() {
   Serial.begin(115200);
   
-  delay(3000);
+  delay(3000); //give time to set up robot
   Serial.println("Serial monitor connected");
   Serial.println("\n=== boot ===");
 
@@ -30,25 +36,14 @@ void setup() {
 }
 
 void loop() {
-  //  debug_color_print();
-    // check_low_battery();
-  // delay(1000);
-  
-  // drive(60, 60);
-  //isolated test for lane follow
-  // laneFollowUpdate();
 
   //code for solo demo tracking
-  updateLaneStateThing();
+  soloDemoUpdate();
+  // drive(100, 0);
+  // delay(5000);
+  // drive(0, 0);
+  // delay(5000);
 
-  // drive(DRIVE_PWM, DRIVE_PWM);
-
-  // drive_forward(RIGHT, DRIVE_PWM);
-  // drive_forward(LEFT, DRIVE_PWM);
-  // if (collisionUpdate()){
-  //   turn_until_no_wall(RIGHT);
-  // }
-  
   //team demo code
   // jointDemoUpdate();
 }
