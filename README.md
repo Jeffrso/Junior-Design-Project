@@ -28,8 +28,12 @@ For this project, the Arduino framework was relied on for simplicity and ease of
 8. `battery.cpp` - Contains the implementation for battery monitoring related functionality.
 
 ## Main Modules
-* 
-* 
+* Distance
+    - Flashes IR LEDs and reads in voltage induced by IR light reflected back into the sensor. Voltage levels are used to calculate the distance from an obstacle
+* Color
+    - Flashes red, green, and blue light and reads in voltage levels processes it to determine the color being read
+* Web
+    - Sends and read web packets from the host server 
 
 # How to Run
 PlatformIO is used to manage the build and upload process for the ESP32-S3 board. To run the code, follow these steps:
