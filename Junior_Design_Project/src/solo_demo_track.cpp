@@ -112,7 +112,7 @@ void soloDemoUpdate() {
             break;
 
         case STATE_IDLE:  
-
+        //s
             drive_stop();
             Serial.println("STOP");
             break;
