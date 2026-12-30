@@ -49,4 +49,5 @@ PlatformIO is used to manage the build and upload process for the ESP32-S3 board
 3. Upload either the solo or joint code to the robots (Note: Must reupload to switch between joint and solo code)
 
 # Teammates
+![Group Picture](assets/bit_bandits.png)
 Jesse Flores, Katie Eagan, Dagbegnon Amouzou, and Emilio Aleman
